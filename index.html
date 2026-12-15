@@ -17,7 +17,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .lista-info{padding:14px 16px 4px;font-size:13px;color:var(--gris);line-height:1.5}.lista-info strong{color:var(--oscuro)}.epp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 120px}.epp-card{border:2px solid var(--borde);border-radius:var(--radio);padding:16px 10px 14px;text-align:center;cursor:pointer;position:relative;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;user-select:none}.epp-card.seleccionado{border-color:var(--amarillo);background:var(--amarillo-suave);box-shadow:0 6px 16px rgba(245,179,1,.28)}.epp-card .icono{font-size:42px;line-height:1.1}.epp-card .nombre{font-weight:700;font-size:14px;margin-top:8px;color:var(--oscuro)}.epp-card .desc{font-size:11px;color:var(--gris);margin-top:3px;line-height:1.35}.epp-card .check{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--amarillo);color:var(--oscuro);font-weight:900;display:none;align-items:center;justify-content:center;font-size:14px}.epp-card.seleccionado .check{display:flex}.stepper{display:none;align-items:center;justify-content:center;gap:12px;margin-top:12px}.epp-card.seleccionado .stepper{display:flex}.stepper button{width:32px;height:32px;border-radius:50%;border:1px solid #d1d5db;background:#fff;font-size:17px;font-weight:800;cursor:pointer;color:var(--oscuro);display:flex;align-items:center;justify-content:center}.stepper .cant{font-weight:800;font-size:16px;min-width:22px;color:var(--oscuro)}
 .barra-inferior{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--borde);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:20}.barra-inferior .contador{font-size:12px;color:var(--gris);white-space:nowrap;line-height:1.3}.barra-inferior .contador strong{display:block;font-size:17px;color:var(--oscuro)}.barra-inferior .btn{flex:1}
 .resumen-wrap{flex:1;padding:16px 16px 24px;overflow-y:auto}.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:16px;margin-bottom:14px}.tarjeta h3{font-size:13px;color:var(--oscuro);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}.dato{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;border-bottom:1px dashed #f0f0f0}.dato:last-child{border-bottom:none}.dato .k{color:var(--gris)}.dato .v{font-weight:700;text-align:right;color:var(--oscuro)}.item-resumen{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #f0f0f0}.item-resumen:last-child{border-bottom:none}.item-resumen .icono{font-size:28px}.item-resumen .nombre{flex:1;font-size:14px;font-weight:600}.item-resumen .cant{background:var(--amarillo-suave);border:1px solid var(--amarillo);color:var(--oscuro);font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}.total-fila{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--oscuro);padding-top:12px}.acciones-resumen{padding:0 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-.exito-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center}.exito-icono{width:84px;height:84px;border-radius:50%;background:#dcfce7;color:var(--verde);font-size:44px;display:flex;align-items:center;justify-content:center;font-weight:900}.exito-wrap h2{font-size:22px;color:var(--oscuro);margin-top:16px}.exito-wrap .folio{font-size:15px;color:var(--gris);margin-top:6px}.exito-wrap .folio strong{color:var(--oscuro)}.exito-acciones{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:24px}.link-reporte{display:inline-block;margin-top:16px;font-size:14px;font-weight:700;color:#1d4ed8;text-decoration:none}
+.exito-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center}.exito-icono{width:84px;height:84px;border-radius:50%;background:#dcfce7;color:var(--verde);font-size:44px;display:flex;align-items:center;justify-content:center;font-weight:900}.exito-wrap h2{font-size:22px;color:var(--oscuro);margin-top:16px}.exito-wrap .folio{font-size:15px;color:var(--gris);margin-top:6px}.exito-wrap .folio strong{color:var(--oscuro)}.exito-acciones{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:24px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:var(--oscuro);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:88%;text-align:center}#toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}.spinner{width:18px;height:18px;border:3px solid rgba(0,0,0,.2);border-top-color:currentColor;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;animation:girar .7s linear infinite}@keyframes girar{to{transform:rotate(360deg)}}
 </style>
 </head>
@@ -27,14 +27,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 <div class="login-wrap"><div class="login-card"><div class="login-logo">⛑️</div><h1>Solicitud de EPP</h1><p class="sub">Ingrese su número de DNI para verificar su registro y solicitar su Equipo de Protección Personal.</p><form id="form-login"><div class="campo"><label for="dni">Número de DNI</label><input id="dni" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="12345678" /></div><div id="error-login" class="error"></div><button type="submit" id="btn-ingresar" class="btn btn-amarillo">Ingresar</button></form><p id="nota-modo" class="nota-demo"></p></div></div>
 </section>
 <section id="pantalla-lista" class="screen"><header class="encabezado"><div><h2>Lista de EPP</h2><p id="usuario-info-lista"></p></div><button id="btn-salir" class="btn-salir">Salir</button></header><p class="lista-info">Toque un EPP para seleccionarlo (se resalta en amarillo). Use <strong>+ / −</strong> para indicar la cantidad. <strong id="contador-lista">0 seleccionados</strong></p><div id="lista-epp" class="epp-grid"></div><div class="barra-inferior"><div class="contador"><strong id="contador-barra">0</strong>seleccionados</div><button id="btn-continuar" class="btn btn-amarillo" disabled>Continuar</button></div></section>
-<section id="pantalla-resumen" class="screen"><header class="encabezado"><div><h2>Resumen del pedido</h2><p>Verifique los datos antes de aceptar</p></div></header><div class="resumen-wrap"><div class="tarjeta"><h3>Datos del solicitante</h3><div class="dato"><span class="k">DNI</span><span class="v" id="res-dni"></span></div><div class="dato"><span class="k">Nombre</span><span class="v" id="res-nombre"></span></div><div class="dato"><span class="k">Cargo</span><span class="v" id="res-cargo"></span></div><div class="dato"><span class="k">Área</span><span class="v" id="res-area"></span></div><div class="dato"><span class="k">Fecha</span><span class="v" id="res-fecha"></span></div></div><div class="tarjeta"><h3>EPP solicitados</h3><div id="res-items"></div><div class="total-fila"><span>Total de unidades</span><span id="res-total"></span></div></div></div><div class="acciones-resumen"><button id="btn-aceptar-pedido" class="btn btn-verde">✅ Aceptar pedido</button><div class="btn-fila"><button id="btn-corregir" class="btn btn-claro">✏️ Corregir</button><button id="btn-adicionar" class="btn btn-claro">➕ Adicionar</button></div></div></section>
-<section id="pantalla-exito" class="screen"><div class="exito-wrap"><div class="exito-icono">✓</div><h2>¡Pedido registrado!</h2><p class="folio">Folio: <strong id="exito-folio"></strong></p><p class="folio" id="exito-fecha"></p><p class="folio" id="exito-detalle"></p><a id="link-reporte" class="link-reporte" href="#" target="_blank" rel="noopener">📊 Ver reporte en Excel (Google Sheets)</a><div class="exito-acciones"><button id="btn-descargar" class="btn btn-claro">⬇️ Descargar comprobante</button><button id="btn-nueva-solicitud" class="btn btn-oscuro">Nueva solicitud</button></div></div></section>
+<section id="pantalla-resumen" class="screen"><header class="encabezado"><div><h2>Resumen del pedido</h2><p>Verifique los datos antes de aceptar</p></div></header><div class="resumen-wrap"><div class="tarjeta"><h3>Datos del solicitante</h3><div class="dato"><span class="k">DNI</span><span class="v" id="res-dni"></span></div><div class="dato"><span class="k">Nombre</span><span class="v" id="res-nombre"></span></div><div class="dato"><span class="k">Cargo</span><span class="v" id="res-cargo"></span></div><div class="dato"><span class="k">Área</span><span class="v" id="res-area"></span></div><div class="dato"><span class="k">Fecha</span><span class="v" id="res-fecha"></span></div></div><div class="tarjeta"><h3>EPP solicitados</h3><div id="res-items"></div><div class="total-fila"><span>Total de unidades</span><span id="res-total"></span></div></div></div><div class="acciones-resumen"><div id="error-pedido" class="error" role="alert" aria-live="polite"></div><button id="btn-aceptar-pedido" class="btn btn-verde">✅ Aceptar pedido</button><div class="btn-fila"><button id="btn-corregir" class="btn btn-claro">✏️ Corregir</button><button id="btn-adicionar" class="btn btn-claro">➕ Adicionar</button></div></div></section>
+<section id="pantalla-exito" class="screen"><div class="exito-wrap"><div class="exito-icono">✓</div><h2>¡Pedido registrado!</h2><p class="folio">Folio: <strong id="exito-folio"></strong></p><p class="folio" id="exito-fecha"></p><p class="folio" id="exito-detalle"></p><div class="exito-acciones"><button id="btn-descargar" class="btn btn-claro">⬇️ Descargar comprobante</button><button id="btn-nueva-solicitud" class="btn btn-oscuro">Nueva solicitud</button></div></div></section>
 </div><div id="toast"></div>
 <script>
-const CONFIG={SHEET_ID:"13jhqBP-9YFQWsPoRwo3T4n78Dwb4pvv0SyWSR9uePtc",APPS_SCRIPT_URL:"",HOJA_PERSONAL:"Personal",HOJA_EPP:"EPP"};
+const CONFIG={SHEET_ID:"13jhqBP-9YFQWsPoRwo3T4n78Dwb4pvv0SyWSR9uePtc",APPS_SCRIPT_URL:"https://script.google.com/macros/s/AKfycby5l35ky9YxoEXkHVbzXQpXb9AS6Vqz9IvfCfMaMZR_9D8eYxP5IQiheQlktZF-t-7g/exec",HOJA_PERSONAL:"Personal",HOJA_EPP:"EPP"};
 const EPP_POR_DEFECTO=[{nombre:"Casco de seguridad",icono:"🪖",descripcion:"Protección para la cabeza"},{nombre:"Lentes de seguridad",icono:"🥽",descripcion:"Protección para los ojos"},{nombre:"Guantes de trabajo",icono:"🧤",descripcion:"Protección para las manos"},{nombre:"Botas de seguridad",icono:"👢",descripcion:"Protección para los pies"},{nombre:"Chaleco reflectivo",icono:"🦺",descripcion:"Alta visibilidad"},{nombre:"Mascarilla",icono:"😷",descripcion:"Protección respiratoria"},{nombre:"Protectores auditivos",icono:"🎧",descripcion:"Protección para los oídos"},{nombre:"Careta facial",icono:"😶‍🌫️",descripcion:"Protección para el rostro"},{nombre:"Arnés de seguridad",icono:"🧗",descripcion:"Trabajo en altura"},{nombre:"Ropa de trabajo",icono:"🥼",descripcion:"Uniforme de trabajo"},{nombre:"Rodilleras",icono:"🦵",descripcion:"Protección para las rodillas"},{nombre:"Guantes dieléctricos",icono:"⚡",descripcion:"Protección eléctrica"}];
 const PERSONAL_DEMO=[{dni:"12345678",nombre:"Juan Pérez",cargo:"Operario",area:"Planta"},{dni:"87654321",nombre:"María Torres",cargo:"Supervisora",area:"Seguridad"},{dni:"45678901",nombre:"Carlos Mendoza",cargo:"Operario",area:"Almacén"},{dni:"78965412",nombre:"Ana Quispe",cargo:"Administradora",area:"Oficina"},{dni:"32165498",nombre:"Luis Fernández",cargo:"Técnico",area:"Mantenimiento"}];
 let usuario=null,listaEPP=[],seleccion=new Map(),ultimoPedido=null;
+let guardandoPedido=false;
+// Solo se confirma el pedido tras recibir {ok:true, folio:"..."} del servicio.
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function mostrarPantalla(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("activa"));$(id).classList.add("activa");window.scrollTo(0,0)}let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("visible"),2600)}function formatearFecha(iso){return new Date(iso).toLocaleString("es-PE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
 function urlCSV(hoja){return `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(hoja)}`}function parsearCSV(texto){texto=texto.replace(/^\uFEFF/,"");const filas=[];let enComillas=false,salida=[],actual="";for(let i=0;i<texto.length;i++){const c=texto[i];if(enComillas){if(c==='"'){if(texto[i+1]==='"'){actual+='"';i++}else enComillas=false}else actual+=c}else{if(c==='"')enComillas=true;else if(c===','){salida.push(actual);actual=""}else if(c==='\n'){salida.push(actual);filas.push(salida);salida=[];actual=""}else if(c==='\r'){}else actual+=c}}if(actual!==""||salida.length){salida.push(actual);filas.push(salida)}return filas.filter(f=>f.some(x=>String(x).trim()!==""))}function normalizar(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}function buscarColumna(encabezado,palabras){for(let i=0;i<encabezado.length;i++){const h=normalizar(encabezado[i]);if(palabras.some(p=>h.includes(p)))return i}return -1}async function descargarHoja(nombreHoja){const resp=await fetch(urlCSV(nombreHoja));if(!resp.ok)throw new Error("No se pudo leer la hoja "+nombreHoja);return parsearCSV(await resp.text())}
@@ -42,13 +44,111 @@ async function cargarPersonal(){if(!CONFIG.SHEET_ID)return PERSONAL_DEMO;const f
 $("form-login").addEventListener("submit",async(e)=>{e.preventDefault();const dni=$("dni").value.replace(/\D/g,""),error=$("error-login"),btn=$("btn-ingresar");error.classList.remove("visible");if(!/^\d{8}$/.test(dni)){error.textContent="⚠️ Ingrese un DNI válido de 8 dígitos.";error.classList.add("visible");return}btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Verificando DNI...';try{const personal=await cargarPersonal(),encontrado=personal.find(p=>p.dni===dni);if(!encontrado){error.textContent="❌ El DNI ingresado no se encuentra registrado. Comuníquese con administración.";error.classList.add("visible");return}usuario=encontrado;listaEPP=await cargarEPP();seleccion.clear();$("usuario-info-lista").textContent=`${usuario.nombre} · DNI ${usuario.dni}`;renderizarEPP();mostrarPantalla("pantalla-lista");toast(`Bienvenido, ${usuario.nombre.split(" ")[0]} 👋`)}catch(err){error.textContent="⚠️ No se pudo verificar el DNI. Revise su conexión a internet o la configuración de la hoja de cálculo.";error.classList.add("visible")}finally{btn.disabled=false;btn.textContent="Ingresar"}});
 function renderizarEPP(){const cont=$("lista-epp");cont.innerHTML="";listaEPP.forEach(item=>{const cant=seleccion.get(item.nombre)||0,card=document.createElement("div");card.className="epp-card"+(cant>0?" seleccionado":"");card.innerHTML='<div class="check">✓</div><div class="icono">'+esc(item.icono)+'</div><div class="nombre">'+esc(item.nombre)+'</div>'+ (item.descripcion?'<div class="desc">'+esc(item.descripcion)+'</div>':"")+'<div class="stepper"><button type="button" data-accion="menos" data-nombre="'+esc(item.nombre)+'">−</button><span class="cant">'+cant+'</span><button type="button" data-accion="mas" data-nombre="'+esc(item.nombre)+'">+</button></div>';card.addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){ev.stopPropagation();cambiarCantidad(b.dataset.nombre,b.dataset.accion=== "mas"?1:-1)}else alternarEPP(item.nombre)});cont.appendChild(card)});actualizarContadores()}function alternarEPP(nombre){if(seleccion.has(nombre))seleccion.delete(nombre);else seleccion.set(nombre,1);renderizarEPP()}function cambiarCantidad(nombre,delta){const nuevo=(seleccion.get(nombre)||0)+delta;if(nuevo<=0)seleccion.delete(nombre);else seleccion.set(nombre,nuevo);renderizarEPP()}function actualizarContadores(){const n=seleccion.size;$("contador-lista").textContent=`${n} seleccionado${n===1?"":"s"}`;$("contador-barra").textContent=n;$("btn-continuar").disabled=n===0}
 $("btn-continuar").addEventListener("click",()=>{if(seleccion.size===0)return;renderizarResumen();mostrarPantalla("pantalla-resumen")});$("btn-salir").addEventListener("click",reiniciar);
-function renderizarResumen(){ $("res-dni").textContent=usuario.dni;$("res-nombre").textContent=usuario.nombre;$("res-cargo").textContent=usuario.cargo||"—";$("res-area").textContent=usuario.area||"—";$("res-fecha").textContent=formatearFecha(new Date().toISOString());const cont=$("res-items");cont.innerHTML="";let total=0;seleccion.forEach((cant,nombre)=>{total+=cant;const item=listaEPP.find(x=>x.nombre===nombre)||{icono:"🦺"},fila=document.createElement("div");fila.className="item-resumen";fila.innerHTML='<span class="icono">'+esc(item.icono)+'</span><span class="nombre">'+esc(nombre)+'</span><span class="cant">x '+cant+'</span>';cont.appendChild(fila)});$("res-total").textContent=total}
+function renderizarResumen(){ limpiarErrorPedido(); $("res-dni").textContent=usuario.dni;$("res-nombre").textContent=usuario.nombre;$("res-cargo").textContent=usuario.cargo||"—";$("res-area").textContent=usuario.area||"—";$("res-fecha").textContent=formatearFecha(new Date().toISOString());const cont=$("res-items");cont.innerHTML="";let total=0;seleccion.forEach((cant,nombre)=>{total+=cant;const item=listaEPP.find(x=>x.nombre===nombre)||{icono:"🦺"},fila=document.createElement("div");fila.className="item-resumen";fila.innerHTML='<span class="icono">'+esc(item.icono)+'</span><span class="nombre">'+esc(nombre)+'</span><span class="cant">x '+cant+'</span>';cont.appendChild(fila)});$("res-total").textContent=total}
 $("btn-corregir").addEventListener("click",()=>{mostrarPantalla("pantalla-lista");toast("Puede corregir su selección ✏️")});$("btn-adicionar").addEventListener("click",()=>{mostrarPantalla("pantalla-lista");toast("Agregue los EPP adicionales ➕")});
-$("btn-aceptar-pedido").addEventListener("click",async()=>{const btn=$("btn-aceptar-pedido");btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Registrando pedido...';const items=[...seleccion.entries()].map(([nombre,cantidad])=>({nombre,cantidad})),pedido={dni:usuario.dni,nombre:usuario.nombre,cargo:usuario.cargo,area:usuario.area,fecha:new Date().toISOString(),items};ultimoPedido=pedido;try{let folio;if(CONFIG.APPS_SCRIPT_URL){const resp=await fetch(CONFIG.APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(pedido)}),data=await resp.json();if(!data.ok)throw new Error(data.error||"Error al registrar");folio=data.folio}else{await new Promise(r=>setTimeout(r,1200));folio="DEMO-"+Math.floor(1000+Math.random()*9000)}mostrarExito(folio)}catch(err){toast("❌ No se pudo registrar el pedido. Intente de nuevo.");btn.disabled=false;btn.textContent="✅ Aceptar pedido"}});
-function mostrarExito(folio){$("exito-folio").textContent=folio;$("exito-fecha").textContent="Fecha: "+formatearFecha(ultimoPedido.fecha);const total=ultimoPedido.items.reduce((a,i)=>a+i.cantidad,0);$("exito-detalle").textContent=`${ultimoPedido.items.length} tipo(s) de EPP · ${total} unidad(es)`;const link=$("link-reporte");if(CONFIG.SHEET_ID){link.href=`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit`;link.style.display="inline-block"}else link.style.display="none";mostrarPantalla("pantalla-exito")}
-$("btn-descargar").addEventListener("click",()=>{if(!ultimoPedido)return;const lineas=["COMPROBANTE DE SOLICITUD DE EPP","================================",`DNI: ${ultimoPedido.dni}`,`Nombre: ${ultimoPedido.nombre}`,`Cargo: ${ultimoPedido.cargo}`,`Área: ${ultimoPedido.area}`,`Fecha: ${formatearFecha(ultimoPedido.fecha)}`,"","EPP SOLICITADOS:",...ultimoPedido.items.map(i=>`- ${i.nombre} x ${i.cantidad}`)].join("\n"),blob=new Blob([lineas],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`pedido-epp-${ultimoPedido.dni}.txt`;a.click();URL.revokeObjectURL(a.href)});$("btn-nueva-solicitud").addEventListener("click",reiniciar);
-function reiniciar(){usuario=null;seleccion.clear();ultimoPedido=null;$("dni").value="";$("error-login").classList.remove("visible");const btn=$("btn-aceptar-pedido");btn.disabled=false;btn.textContent="✅ Aceptar pedido";mostrarPantalla("pantalla-login")}
-if(!CONFIG.SHEET_ID){$("nota-modo").textContent="ℹ️ Modo demostración: use el DNI 12345678. Para conectar su Excel real, siga la guía de configuración (README.md)."}else{$("nota-modo").textContent="✅ Conectado a su base de datos de Google Sheets."}
+function limpiarErrorPedido(){
+  const error=$("error-pedido");
+  error.textContent="";
+  error.classList.remove("visible");
+}
+
+function mostrarErrorPedido(mensaje){
+  const error=$("error-pedido");
+  error.textContent="⚠️ "+mensaje;
+  error.classList.add("visible");
+}
+
+async function guardarPedidoEnHoja(pedido){
+  const destino=String(CONFIG.APPS_SCRIPT_URL||"").trim();
+  if(!destino)throw new Error("Falta configurar el servicio de guardado. Avise a administración.");
+  let url;
+  try{url=new URL(destino)}catch(e){throw new Error("La dirección del servicio de guardado no es válida.")}
+  if(url.protocol!=="https:"||url.hostname!=="script.google.com"||!/^\/macros\/s\/[^/]+\/exec$/.test(url.pathname)){
+    throw new Error("Configure la URL publicada de Apps Script terminada en /exec.");
+  }
+  const controlador=new AbortController();
+  const temporizador=setTimeout(()=>controlador.abort(),60000);
+  try{
+    // text/plain evita una preflight JSON que Apps Script no suele atender.
+    // No usar no-cors: impediría leer y comprobar la respuesta del servidor.
+    const resp=await fetch(destino,{
+      method:"POST",
+      mode:"cors",
+      redirect:"follow",
+      credentials:"omit",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(pedido),
+      signal:controlador.signal
+    });
+    if(!resp.ok)throw new Error("El servicio de guardado respondió con HTTP "+resp.status+".");
+    const texto=await resp.text();
+    let data;
+    try{data=JSON.parse(texto)}catch(e){
+      throw new Error("El servicio no devolvió una confirmación JSON. Administración debe revisar doPost y la implementación de Apps Script.");
+    }
+    if(!data||typeof data!=="object"||Array.isArray(data)){
+      throw new Error("La respuesta del servicio de guardado no tiene el formato esperado.");
+    }
+    if(data.ok!==true){
+      const detalle=typeof data.error==="string"?data.error:(typeof data.message==="string"?data.message:"");
+      throw new Error(detalle.trim().slice(0,300)||"El servicio no confirmó que el pedido se guardó.");
+    }
+    const folio=(typeof data.folio==="string"||typeof data.folio==="number")?String(data.folio).trim():"";
+    if(!folio||/^DEMO(?:[-_]|$)/i.test(folio)){
+      throw new Error("El servicio no devolvió un folio real. Administración debe revisar la confirmación de guardado.");
+    }
+    return {...data,folio};
+  }catch(err){
+    if(err&&err.name==="AbortError")throw new Error("Se agotó el tiempo de espera de la confirmación del pedido.");
+    throw err;
+  }finally{
+    clearTimeout(temporizador);
+  }
+}
+
+$("btn-aceptar-pedido").addEventListener("click",async()=>{
+  if(guardandoPedido)return;
+  limpiarErrorPedido();
+  if(!usuario){mostrarErrorPedido("Vuelva a ingresar antes de registrar un pedido.");return}
+  const items=[...seleccion.entries()].map(([nombre,cantidad])=>({nombre,cantidad}));
+  if(!items.length||items.some(item=>!Number.isSafeInteger(item.cantidad)||item.cantidad<1)){
+    mostrarErrorPedido("Seleccione al menos un EPP con una cantidad válida.");return;
+  }
+  const btn=$("btn-aceptar-pedido");
+  guardandoPedido=true;
+  btn.disabled=true;
+  $("btn-corregir").disabled=true;
+  $("btn-adicionar").disabled=true;
+  btn.innerHTML='<span class="spinner"></span>Guardando pedido...';
+  const pedido={dni:usuario.dni,nombre:usuario.nombre,cargo:usuario.cargo,area:usuario.area,fecha:new Date().toISOString(),items};
+  try{
+    const data=await guardarPedidoEnHoja(pedido);
+    // No existe rama de simulación ni folio generado en el navegador.
+    ultimoPedido={...pedido,folio:data.folio};
+    mostrarExito(data.folio);
+  }catch(err){
+    const detalle=err&&typeof err.message==="string"?err.message:"No se recibió la confirmación del servicio.";
+    mostrarErrorPedido(detalle+" Si el pedido ya fue enviado, consulte con administración antes de repetirlo para evitar duplicados.");
+    console.error("No se pudo confirmar el pedido:",detalle);
+  }finally{
+    guardandoPedido=false;
+    btn.disabled=false;
+    $("btn-corregir").disabled=false;
+    $("btn-adicionar").disabled=false;
+    btn.textContent="✅ Aceptar pedido";
+  }
+});
+
+function mostrarExito(folio){
+  $("exito-folio").textContent=folio;
+  $("exito-fecha").textContent="Fecha: "+formatearFecha(ultimoPedido.fecha);
+  const total=ultimoPedido.items.reduce((a,i)=>a+i.cantidad,0);
+  $("exito-detalle").textContent=`${ultimoPedido.items.length} tipo(s) de EPP · ${total} unidad(es)`;
+  mostrarPantalla("pantalla-exito");
+}
+$("btn-descargar").addEventListener("click",()=>{if(!ultimoPedido)return;const lineas=["COMPROBANTE DE SOLICITUD DE EPP","================================",`Folio: ${ultimoPedido.folio}`,`DNI: ${ultimoPedido.dni}`,`Nombre: ${ultimoPedido.nombre}`,`Cargo: ${ultimoPedido.cargo}`,`Área: ${ultimoPedido.area}`,`Fecha: ${formatearFecha(ultimoPedido.fecha)}`,"","EPP SOLICITADOS:",...ultimoPedido.items.map(i=>`- ${i.nombre} x ${i.cantidad}`)].join("\n"),blob=new Blob([lineas],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`pedido-epp-${ultimoPedido.dni}.txt`;a.click();URL.revokeObjectURL(a.href)});$("btn-nueva-solicitud").addEventListener("click",reiniciar);
+function reiniciar(){limpiarErrorPedido();usuario=null;seleccion.clear();ultimoPedido=null;$("dni").value="";$("error-login").classList.remove("visible");const btn=$("btn-aceptar-pedido");btn.disabled=false;btn.textContent="✅ Aceptar pedido";mostrarPantalla("pantalla-login")}
+if(!CONFIG.SHEET_ID){$("nota-modo").textContent="ℹ️ Modo demostración: use el DNI 12345678. Para conectar su Excel real, siga la guía de configuración (README.md)."}else{$("nota-modo").textContent="Verificación de personal configurada. El pedido se confirmará después de recibir la respuesta de guardado."}
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a611798c91b86f',t:'MTc5NzM0NDIwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a611798c91b86f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a6c353daa5e9b4',t:'MTc5NzM1MTQ5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a6c353daa5e9b4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
