@@ -1,438 +1,249 @@
-/** SOLICITUD EPP v5.0 — instalar en el proyecto vinculado a la hoja.
- * Requiere el servicio avanzado «Google Sheets API» v4 (símbolo Sheets).
- * Las escrituras de stock + pedido + reporte + operación se realizan en un
- * único spreadsheets.batchUpdate atómico, dentro de ScriptLock.
- * No publicar la hoja; el navegador utiliza únicamente esta API.
- */
-const EPP_APP = {
-  VERSION: '5.0',
-  SPREADSHEET_ID: '13jhqBP-9YFQWsPoRwo3T4n78Dwb4pvv0SyWSR9uePtc',
-  HOJAS: {config:'Configuración',personal:'Personal',epp:'EPP',pedidos:'Pedidos',solicitudes:'Solicitudes_EPP',operaciones:'Operaciones_EPP',auditoria:'Bitácora_EPP'},
-  CAB: {
-    personal:['N°','DNI','Nombre','Cargo','Área'],
-    epp:['Material','Descripción de material','Icono','Stock','base'],
-    pedidos:['Folio','Fecha','DNI','Nombre','Cargo','Área','EPP','Cantidad','Estado','Período','Material','base','Versión','ID solicitud','ID operación','Stock aplicado'],
-    solicitudes:['ID solicitud','Folio','Período','Creado','Actualizado','DNI','Nombre','Cargo','Área','Estado','Versión','Items JSON','Stock aplicado','Última operación'],
-    operaciones:['ID operación','Referencia','Período','Hash','Resultado JSON','Fecha'],
-    auditoria:['Fecha','ID operación','ID solicitud','Folio','Acción','Versión','Referencia','Antes JSON','Después JSON'],
-  }
-};
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14213d"><title>Solicitud de EPP</title><style>
+:root{--amarillo:#f5b301;--amarillo-suave:#fff6dd;--oscuro:#14213d;--texto:#1c2434;--gris:#6b7280;--borde:#e5e7eb;--fondo:#eef0f3;--verde:#16a34a;--rojo:#dc2626;--radio:16px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--texto)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.10);position:relative}
+.screen{display:none;flex-direction:column;min-height:100vh;min-height:100dvh}.screen.activa{display:flex}
+.encabezado{background:var(--oscuro);color:#fff;padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.encabezado h2{font-size:18px}.encabezado p{font-size:12px;color:#cbd5e1;margin-top:2px}.btn-salir{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.login-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;background:linear-gradient(180deg,var(--oscuro) 0%,var(--oscuro) 38%,#fff 38.2%)}.login-card{background:#fff;border-radius:20px;padding:28px 22px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.15);text-align:center}.login-logo{font-size:52px;line-height:1}.login-card h1{font-size:22px;margin-top:10px;color:var(--oscuro)}.login-card .sub{font-size:13px;color:var(--gris);margin-top:6px;margin-bottom:20px;line-height:1.5}.campo{text-align:left;margin-bottom:14px}.campo label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--oscuro)}.campo input{width:100%;padding:14px;border:2px solid var(--borde);border-radius:12px;font-size:18px;letter-spacing:2px;text-align:center;outline:none;transition:border-color .15s}.campo input:focus{border-color:var(--amarillo)}.error{background:#fef2f2;border:1px solid #fecaca;color:var(--rojo);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px;display:none;text-align:left;line-height:1.45}.error.visible{display:block}.nota-demo{font-size:11px;color:var(--gris);margin-top:14px;line-height:1.5}
+.btn{border:none;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:transform .1s,opacity .15s}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:not-allowed}.btn-amarillo{background:var(--amarillo);color:var(--oscuro)}.btn-oscuro{background:var(--oscuro);color:#fff}.btn-claro{background:#eef0f3;color:var(--texto)}.btn-verde{background:var(--verde);color:#fff}.btn-fila{display:flex;gap:10px}.btn-fila .btn{flex:1}
+.lista-info{padding:14px 16px 4px;font-size:13px;color:var(--gris);line-height:1.5}.lista-info strong{color:var(--oscuro)}.epp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 120px}.epp-card{border:2px solid var(--borde);border-radius:var(--radio);padding:16px 10px 14px;text-align:center;cursor:pointer;position:relative;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s;user-select:none}.epp-card.seleccionado{border-color:var(--amarillo);background:var(--amarillo-suave);box-shadow:0 6px 16px rgba(245,179,1,.28)}.epp-card .icono{font-size:42px;line-height:1.1}.epp-card .nombre{font-weight:700;font-size:14px;margin-top:8px;color:var(--oscuro)}.epp-card .desc{font-size:11px;color:var(--gris);margin-top:3px;line-height:1.35}.epp-card .check{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--amarillo);color:var(--oscuro);font-weight:900;display:none;align-items:center;justify-content:center;font-size:14px}.epp-card.seleccionado .check{display:flex}.stepper{display:none;align-items:center;justify-content:center;gap:12px;margin-top:12px}.epp-card.seleccionado .stepper{display:flex}.stepper button{width:32px;height:32px;border-radius:50%;border:1px solid #d1d5db;background:#fff;font-size:17px;font-weight:800;cursor:pointer;color:var(--oscuro);display:flex;align-items:center;justify-content:center}.stepper .cant{font-weight:800;font-size:16px;min-width:22px;color:var(--oscuro)}
+.barra-inferior{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--borde);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:20}.barra-inferior .contador{font-size:12px;color:var(--gris);white-space:nowrap;line-height:1.3}.barra-inferior .contador strong{display:block;font-size:17px;color:var(--oscuro)}.barra-inferior .btn{flex:1}
+.resumen-wrap{flex:1;padding:16px 16px 24px;overflow-y:auto}.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:16px;margin-bottom:14px}.tarjeta h3{font-size:13px;color:var(--oscuro);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}.dato{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;border-bottom:1px dashed #f0f0f0}.dato:last-child{border-bottom:none}.dato .k{color:var(--gris)}.dato .v{font-weight:700;text-align:right;color:var(--oscuro)}.item-resumen{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #f0f0f0}.item-resumen:last-child{border-bottom:none}.item-resumen .icono{font-size:28px}.item-resumen .nombre{flex:1;font-size:14px;font-weight:600}.item-resumen .cant{background:var(--amarillo-suave);border:1px solid var(--amarillo);color:var(--oscuro);font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}.total-fila{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--oscuro);padding-top:12px}.acciones-resumen{padding:0 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.exito-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center}.exito-icono{width:84px;height:84px;border-radius:50%;background:#dcfce7;color:var(--verde);font-size:44px;display:flex;align-items:center;justify-content:center;font-weight:900}.exito-wrap h2{font-size:22px;color:var(--oscuro);margin-top:16px}.exito-wrap .folio{font-size:15px;color:var(--gris);margin-top:6px}.exito-wrap .folio strong{color:var(--oscuro)}.exito-acciones{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:24px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:var(--oscuro);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:88%;text-align:center}#toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}.spinner{width:18px;height:18px;border:3px solid rgba(0,0,0,.2);border-top-color:currentColor;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;animation:girar .7s linear infinite}@keyframes girar{to{transform:rotate(360deg)}}
 
-function configuracionInicial_(){return [
- ['HABILITADO','NO','SI permite acceso, sujeto a todas las demás restricciones. Instalar no abre la aplicación.'],
- ['PERIODO_ID','EPP-001','Identificador único. Cambiarlo inicia otra campaña; no reutilizarlo para otra campaña.'],
- ['PERIODO_NOMBRE','Solicitud de EPP','Nombre visible del período.'],
- ['ZONA_HORARIA','America/Lima','Zona IANA; servidor y horarios se interpretan en esta zona.'],
- ['FECHA_INICIO','','Obligatoria: AAAA-MM-DD.'],
- ['FECHA_FIN','','Obligatoria: AAAA-MM-DD.'],
- ['HORA_INICIO','08:00','HH:mm, inicio incluido.'],
- ['HORA_FIN','18:00','HH:mm, minuto final incluido.'],
- ['HORARIO_DIARIO','SI','SI: aplica las horas cada día. NO: una ventana continua entre inicio y fin.'],
- ['DIAS_HABILITADOS','1,2,3,4,5,6,7','1=lunes, 7=domingo. También se comprueba en ventana continua.'],
- ['PERMITIR_EDITAR','SI','Permite reducir, quitar o cambiar cantidades del pedido activo.'],
- ['PERMITIR_ADICIONAR','SI','Permite aumentar cantidades o agregar materiales sin reducir lo reservado.'],
- ['PERMITIR_ANULAR','SI','Permite anular la solicitud y devolver todo el stock reservado.'],
- ['MAX_MATERIALES_POR_PEDIDO','50','Máximo de materiales distintos; entre 1 y 100.'],
- ['MAX_CANTIDAD_POR_MATERIAL','0','0 = sin otro límite que el stock; un entero mayor que 0 añade un límite por material.'],
- ['MINUTOS_SESION','240','Entre 5 y 720. No pide otro código: conserva la sesión hasta vencer o cambiar DNI/N°/período.'],
- ['MAX_INTENTOS_INGRESO','20','Intentos fallidos por DNI antes de una pausa breve. No agrega pasos al ingreso correcto.'],
- ['MINUTOS_BLOQUEO_INGRESO','1','Pausa ante intentos repetidos; entre 1 y 60 minutos.'],
- ['MENSAJE_DESHABILITADO','Aplicativo deshabilitado por administración.','Texto visible cuando HABILITADO=NO.'],
- ['MENSAJE_ANTES_INICIO','El período de pedidos aún no ha comenzado.','Texto anterior al inicio.'],
- ['MENSAJE_PERIODO_CONCLUIDO','Período de pedido concluido.','Texto posterior a la fecha y hora final.'],
- ['MENSAJE_FUERA_HORARIO','Fuera del horario de atención.','Texto para horas o días no habilitados.'],
- ['MENSAJE_SOLICITUD_EXISTENTE','Ya tiene un registro de solicitud EPP en este período.','Aviso al recuperar una solicitud activa.'],
- ['MENSAJE_SIN_STOCK','Sin stock disponible.','Texto de la tarjeta deshabilitada.'],
- ['MAX_KB_IMAGEN','512','Máximo de KB por imagen servida al aplicativo; entre 64 y 2048. Use miniaturas livianas.'],
- ['SEGUNDOS_CACHE_IMAGEN','120','Caché de miniaturas; entre 30 y 600 segundos. Para forzar actualización use el menú de imágenes.'],
- ['PERIODO_MIGRACION','','Solo instalación: período al que pertenecen pedidos del sistema anterior; puede completarse por fila en Pedidos.'],
- ['STOCK_ANTERIOR_YA_DESCONTADO','','Solo migración: SI si el Stock de EPP ya excluye las cantidades de pedidos activos; NO si aún deben descontarse. Obligatorio elegir.']
-];}
+.hidden,.modal-covered{display:none!important}.modalactions.receipt-actions{flex-direction:column}button,input{font-family:inherit}button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}.screen{display:flex}.screen:not(.hidden){display:flex}.error{display:block}.center{justify-content:center;align-items:center;text-align:center;padding:28px 22px;gap:18px}.center h2{font-size:22px;color:var(--oscuro)}.center p{font-size:14px;color:var(--gris);line-height:1.6;white-space:pre-line}.small{font-size:11px}.muted{color:var(--gris)}.periodinfo{font-size:12px;line-height:1.7;color:var(--gris);white-space:pre-line}.user-info{font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5}.user-info strong{color:#fff}.period-label{font-size:10px;color:#cbd5e1;margin-bottom:3px}.mode{font-size:11px;color:#cbd5e1;margin-top:3px}.notice{margin:12px 16px 0;padding:12px;border-radius:12px;background:var(--amarillo-suave);border:1px solid #f0d68c;font-size:12px;line-height:1.5}.notice .small{margin-top:4px;color:var(--gris)}.order-actions{display:flex;gap:7px;padding:12px 16px 0;flex-wrap:wrap}.order-actions .btn{padding:11px 8px;font-size:12px;flex:1;min-width:0}.btn-danger{background:#fff0f0;color:var(--rojo);border:1px solid #fecaca}.workspace-error{margin:12px 16px 0}.toolbar{display:flex;gap:8px;padding:12px 16px 0}.toolbar input{width:100%;min-width:0;border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:13px;outline:none}.toolbar input:focus{border-color:var(--amarillo)}.toolbar button{border:1px solid var(--borde);background:#eef0f3;border-radius:10px;min-width:42px;font-size:20px;color:var(--oscuro)}
+/* Misma cuadrícula original; la foto pasa a cubrir el recuadro completo. */
+.epp-grid{align-items:stretch}.epp-card{padding:0;overflow:hidden;min-height:252px;display:flex;flex-direction:column;justify-content:flex-end;background:#e7ebef;border-radius:16px;isolation:isolate}.epp-card.seleccionado{padding:0;border-color:var(--amarillo);background:#e7ebef}.cardmedia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#f8fafc,#dce2e9);font-size:64px;z-index:0}.cardmedia>span{transform:translateY(-35px)}.cardmedia img{width:100%;height:100%;object-fit:cover;display:block}.cardbody{position:relative;z-index:1;padding:54px 10px 12px;background:linear-gradient(0deg,rgba(10,21,40,.98),rgba(10,21,40,.76) 65%,transparent);color:#fff;pointer-events:none}.epp-card .nombre{margin:3px 0 0;color:#fff;font-size:13px;line-height:1.35;overflow-wrap:anywhere}.epp-card .desc{color:#e2e8f0;font-size:10px;margin-top:5px}.epp-card .material-code{font-size:9px;letter-spacing:.3px;color:#d3dce7}.epp-card .stock-badge{position:absolute;top:8px;left:7px;z-index:3;max-width:calc(100% - 43px);font-size:9px;line-height:1.35;background:#fff;color:var(--oscuro);border-radius:6px;padding:4px 6px;font-weight:800;text-align:left;box-shadow:0 1px 5px #0001}.epp-card .check{z-index:3;display:none}.epp-card.seleccionado .check{display:flex}.epp-card.unavailable .cardmedia{filter:grayscale(1)}.epp-card.unavailable{cursor:not-allowed;opacity:.67}.epp-card.unavailable .stock-badge{background:#e5e7eb}.stepper{gap:5px;margin-top:10px;pointer-events:auto}.stepper input{width:38px;min-width:0;border:0;background:transparent;color:#fff;text-align:center;font-size:17px;font-weight:800;appearance:textfield;-moz-appearance:textfield;padding:2px}.stepper input::-webkit-inner-spin-button{appearance:none}.stepper button{flex:0 0 30px;width:30px;height:30px}.stepper button:disabled{opacity:.45;cursor:not-allowed}.stepper input:disabled{opacity:1;-webkit-text-fill-color:white}.imageNote{font-size:9px;color:#fde68a;line-height:1.3;margin-top:5px}.imageNote:empty{display:none}.epp-card .stepper{display:none}.epp-card.seleccionado .stepper{display:flex}.barra-inferior .contador{min-width:78px}.barra-inferior .btn{font-size:15px}.modalback{position:fixed;z-index:100;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;box-shadow:0 0 24px #0002}.modal{display:flex;flex-direction:column;height:100%;background:#fff}.modalcontent{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 18px}.modalcontent h2{background:var(--oscuro);color:#fff;margin:0 -16px 18px;padding:20px 16px;font-size:18px}.modalcontent p{font-size:13px;line-height:1.5}.modalactions{padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;gap:10px;border-top:1px solid var(--borde);background:#fff}.modalerror{margin:0 16px 10px}.modalcontent .tarjeta{margin-top:14px}.modalcontent .item-resumen .nombre{font-size:13px}.modalcontent .item-resumen .cant{white-space:nowrap}.receipticon{width:84px;height:84px;background:#dcfce7;color:var(--verde);border-radius:50%;font-size:44px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:30px auto 16px}.receipt h2{background:white;color:var(--oscuro);text-align:center;font-size:22px;margin:0 0 10px;padding:0}.receipt p,.receipt .periodinfo{text-align:center}.busy{pointer-events:none;opacity:.65}.empty{padding:24px 16px;text-align:center;color:var(--gris);font-size:13px}.spin{width:22px;height:22px;border:3px solid #d1d5db;border-top-color:var(--oscuro);border-radius:50%;display:inline-block;animation:girar .8s linear infinite}body.modal-open{overflow:hidden}
+@media(max-width:350px){.epp-grid{padding-left:12px;padding-right:12px;gap:9px}.epp-card{min-height:245px}.epp-card .nombre{font-size:12px}.epp-card .stock-badge{font-size:8px}.cardbody{padding-left:7px;padding-right:7px}.stepper button{width:28px;height:28px;flex-basis:28px}.stepper input{width:30px}.order-actions .btn{font-size:11px}}@media(prefers-reduced-motion:reduce){.spin,.spinner{animation:none}}
 
-function doGet(){return json_({ok:true,mensaje:'Servicio EPP v5 activo: ingreso con DNI y N° de Personal. Utilice la aplicación actualizada.'});}
-function doPost(e){
-  let lock;
+/* Una tarjeta por producto; su ventana permite elegir el material de la talla. */
+.talla-elegida{display:inline-block;font-size:11px;font-weight:800;margin-top:6px;border-radius:6px;padding:3px 7px;background:var(--amarillo);color:var(--oscuro)}
+.epp-card.legacy-multi .stepper{display:none}
+.modalback.picker-mode{display:flex;align-items:center;justify-content:center;background:rgba(13,27,48,.62);padding:18px 12px}
+.modalback.picker-mode .modal{height:auto;max-height:86vh;max-height:86dvh;width:100%;max-width:432px;border-radius:18px;overflow:hidden;box-shadow:0 12px 45px #0004}
+.modalback.picker-mode .modalcontent{min-height:0;max-height:72vh;padding-bottom:14px}
+.modalback.picker-mode .modalcontent h2{margin-bottom:12px;padding:17px 16px}
+.picker-name{font-size:13px;font-weight:800;color:var(--oscuro);line-height:1.45;margin-bottom:8px;overflow-wrap:anywhere}
+.picker-hint{font-size:11px!important;color:var(--gris);margin-bottom:12px}
+.size-head,.size-option{display:grid;grid-template-columns:minmax(0,1fr) 54px 75px;gap:7px;align-items:center;text-align:left}
+.size-head{font-size:11px;font-weight:800;color:var(--oscuro);padding:9px 10px;border-bottom:2px solid var(--oscuro);background:#f0f2f5;border-radius:8px 8px 0 0}
+.size-option{width:100%;border:0;border-bottom:1px solid var(--borde);padding:13px 10px;background:#fff;cursor:pointer;min-height:58px;color:var(--oscuro)}
+.size-option:hover{background:var(--amarillo-suave)}.size-option.actual{background:var(--amarillo-suave);box-shadow:inset 4px 0 var(--amarillo)}
+.size-option:disabled{opacity:.48;cursor:not-allowed;background:#f1f2f4}.size-code{font-size:12px;font-weight:700;overflow-wrap:anywhere}.size-number{font-size:18px;font-weight:850;overflow-wrap:anywhere}.size-stock{font-size:11px;font-weight:700;text-align:right}.size-head span:last-child{text-align:right}
+.legacy-row{padding:12px 0;border-bottom:1px solid var(--borde);display:flex;align-items:center;justify-content:space-between;gap:8px}.legacy-row>div:first-child{min-width:0;overflow-wrap:anywhere}.legacy-row strong{font-size:13px}.legacy-row .small{font-size:10px;margin-top:4px}
+.legacy-stepper{display:flex;align-items:center;gap:4px;flex-shrink:0}.legacy-stepper button{border:1px solid var(--borde);border-radius:50%;width:30px;height:30px;background:#fff;color:var(--oscuro);font-size:18px;font-weight:800;cursor:pointer}.legacy-stepper button:disabled{opacity:.4;cursor:not-allowed}.legacy-stepper input{width:38px;padding:4px 0;border:1px solid var(--borde);border-radius:5px;text-align:center;font-size:15px;font-weight:700;appearance:textfield}.legacy-stepper input::-webkit-inner-spin-button{appearance:none}
+@media(max-width:350px){.size-head,.size-option{grid-template-columns:minmax(0,1fr) 44px 68px;gap:5px}.size-code{font-size:11px}.size-number{font-size:16px}}
+
+</style></head><body><div id="app">
+<section id="loading" class="screen center"><span class="spin"></span><p>Consultando disponibilidad…</p></section>
+<section id="blocked" class="screen center hidden"><div style="font-size:48px">🔒</div><h2>Aplicativo deshabilitado</h2><p id="blockedMessage"></p><div id="blockedPeriod" class="periodinfo"></div><button id="retryStatus" class="btn btn-claro">Volver a consultar</button></section>
+<section id="login" class="screen hidden"><div class="login-wrap"><div class="login-card"><div class="login-logo">⛑️</div><h1>Solicitud de EPP</h1><p class="sub">Ingrese su DNI y como clave el N° registrado en la columna A de Personal.</p><form id="loginForm"><div class="campo"><label for="loginDni">Número de DNI</label><input id="loginDni" type="text" inputmode="numeric" maxlength="8" autocomplete="username" placeholder="12345678" required></div><div class="campo"><label for="loginNumero">Clave: N° de Personal</label><input id="loginNumero" type="password" inputmode="numeric" maxlength="15" autocomplete="current-password" placeholder="Ejemplo: 1" required></div><div id="loginError" class="error hidden" role="alert"></div><button id="loginButton" class="btn btn-amarillo" type="submit">Ingresar</button></form><p class="nota-demo" id="loginPeriod">Acceso con DNI y N° de Personal.</p></div></div></section>
+<section id="workspace" class="screen hidden"><header class="encabezado"><div><div id="periodLabel" class="period-label"></div><h2>Lista de EPP</h2><div class="user-info"><strong id="profileName"></strong><br><span id="profileDni"></span> · <span id="profileRole"></span> · <span id="profileArea"></span></div><p id="modeBadge" class="mode"></p></div><button id="logout" class="btn-salir">Salir</button></header><div id="workspaceError" class="error workspace-error hidden" role="alert"></div><div id="existingNotice" class="notice hidden"><strong id="existingText"></strong><div id="existingMeta" class="small"></div></div><div id="orderActions" class="order-actions"><button id="editOrder" class="btn btn-claro">✏️ Editar</button><button id="addOrder" class="btn btn-amarillo">➕ Adicionar</button><button id="cancelOrder" class="btn btn-danger">Anular solicitud</button><button id="discardEdit" class="btn btn-claro hidden">Volver sin guardar</button></div><p class="lista-info" id="modeText">Toque un EPP; elija su talla en la ventana y siga seleccionando.</p><div class="toolbar"><input id="materialQuery" type="search" placeholder="Buscar EPP, código o talla…" aria-label="Buscar EPP, código o talla"><button id="refreshStock" type="button" aria-label="Actualizar stock" title="Actualizar stock">↻</button></div><div id="catalog" class="epp-grid"></div><p id="emptyCatalog" class="empty hidden">No se encontraron materiales.</p></section>
+<div id="orderBottom" class="barra-inferior hidden"><div class="contador"><strong id="selectedUnits">0 unidades</strong><span id="selectedKinds">0 seleccionados</span></div><button id="reviewOrder" class="btn btn-amarillo" disabled>Continuar</button></div>
+<div id="modalBack" class="modalback hidden"><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalContent" class="modalcontent"></div><div id="modalError" class="error modalerror hidden" role="alert"></div><div id="modalActions" class="modalactions"></div></section></div>
+</div><script>'use strict';
+const API_URL='https://script.google.com/macros/s/AKfycby5l35ky9YxoEXkHVbzXQpXb9AS6Vqz9IvfCfMaMZR_9D8eYxP5IQiheQlktZF-t-7g/exec';
+const $=id=>document.getElementById(id);
+const state={access:null,token:'',data:null,mode:'NUEVO',draft:new Map(),pending:null,busy:false,receipt:null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=(id,yes=true)=>$(id).classList.toggle('hidden',!yes);
+function message(id,text=''){$(id).textContent=text;show(id,!!text)}
+function screen(id){['loading','blocked','login','workspace'].forEach(x=>show(x,x===id));if(id!=='workspace')show('orderBottom',false);window.scrollTo(0,0)}
+function dateText(iso){try{return new Intl.DateTimeFormat('es-PE',{dateStyle:'medium',timeStyle:'short',timeZone:state.access?.zona||'America/Lima'}).format(new Date(iso))}catch(e){return iso||''}}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function operationId(){return crypto.randomUUID?crypto.randomUUID():('op_'+Date.now()+'_'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))}
+async function api(action,payload={}){
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);
   try{
-    const raw=e&&e.postData&&e.postData.contents;
-    exigir_(typeof raw==='string'&&raw.length<=65000,'PETICION','Petición vacía o demasiado grande.');
-    let d;try{d=JSON.parse(raw)}catch(x){fallar_('PETICION','El cuerpo debe ser JSON.');}
-    exigir_(d&&typeof d==='object'&&!Array.isArray(d),'PETICION','Petición inválida.');
-    lock=LockService.getScriptLock();
-    exigir_(lock.tryLock(25000),'OCUPADO','El sistema está ocupado. Espere unos segundos y reintente.');
-    const ctx=contexto_();
-    const acceso=estadoAcceso_(ctx);
-    if(d.accion==='estado')return json_({ok:true,acceso:acceso});
-    exigir_(acceso.habilitado,'DESHABILITADO',acceso.mensaje,{acceso:acceso});
-    if(d.accion==='iniciarSesion')return json_(iniciarSesion_(ctx,d));
-    const sesion=validarSesion_(ctx,d.token);
-    if(d.accion==='imagenMaterial'){lock.releaseLock();lock=null;return json_(imagenMaterial_(ctx,sesion,d));}
-    if(d.accion==='consultar')return json_(datosUsuario_(ctx,sesion));
-    if(d.accion==='guardar'||d.accion==='anular')return json_(mutarPedido_(ctx,sesion,d));
-    fallar_('VERSION','Acción no reconocida. Actualice el index.html.');
-  }catch(err){
-    const known=err&&err.codigo;
-    const res={ok:false,codigo:known||'SERVIDOR',error:known?err.message:'Error interno. Administración debe revisar las ejecuciones de Apps Script.'};
-    if(err&&err.extra)Object.keys(err.extra).forEach(k=>res[k]=err.extra[k]);
-    if(!known)console.error(err&&err.stack?err.stack:String(err));
-    return json_(res);
-  }finally{if(lock)try{lock.releaseLock()}catch(ignore){}}
+    const r=await fetch(API_URL,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:action,...payload}),signal:abort.signal});
+    if(!r.ok)throw Object.assign(new Error('El servicio respondió HTTP '+r.status+'.'),{codigo:'RED'});
+    const text=await r.text();let d;try{d=JSON.parse(text)}catch(e){throw Object.assign(new Error('El servicio no devolvió JSON. Revisa la implementación de Apps Script.'),{codigo:'RED'})}
+    if(d.versionServicio!=='5.0')throw Object.assign(new Error('El servicio todavía no es v5.0. Instala Code.gs y publica una nueva versión de la misma implementación.'),{codigo:'VERSION'});
+    if(!d.ok){const e=Object.assign(new Error(d.error||'Operación rechazada.'),{codigo:d.codigo||'SERVIDOR',acceso:d.acceso});if(e.codigo==='DESHABILITADO'&&(!payload.token||payload.token===state.token))block(d.acceso||{mensaje:e.message});if((e.codigo==='SESION'||(e.codigo==='ACCESO'&&state.token))&&(!payload.token||payload.token===state.token)){logout(false);message('loginError',e.message);}throw e;}
+    return d;
+  }catch(e){if(e.name==='AbortError')throw Object.assign(new Error('Se agotó el tiempo de espera. No se confirmó la operación.'),{codigo:'RED'});if(e instanceof TypeError&&!e.codigo)e.codigo='RED';throw e;}finally{clearTimeout(timer);}
 }
-function json_(obj){obj.versionServicio=EPP_APP.VERSION;return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
-function fallar_(codigo,mensaje,extra){const e=new Error(mensaje);e.codigo=codigo;e.extra=extra;throw e;}
-function exigir_(v,c,m,x){if(!v)fallar_(c,m,x);}
-function texto_(x){return String(x==null?'':x).trim();}
-function normal_(x){return texto_(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');}
-function si_(x){return normal_(x)==='si';}
-function ahora_(){return new Date();}
-function filas_(sheet){if(!sheet||sheet.getLastRow()<2)return [];return sheet.getRange(2,1,sheet.getLastRow()-1,sheet.getLastColumn()).getValues();}
-function cabeceras_(s){return s&&s.getLastRow()?s.getRange(1,1,1,s.getLastColumn()).getDisplayValues()[0].map(normal_):[];}
-function requerirCab_(s,cab){exigir_(s,'ESTRUCTURA','Falta una hoja necesaria. Ejecute instalarSistemaEPP.');const h=cabeceras_(s);cab.forEach((x,i)=>exigir_(h[i]===normal_(x),'ESTRUCTURA','Revise los encabezados de '+s.getName()+': se espera «'+x+'» en la columna '+(i+1)+'.'));}
-function contexto_(){const ss=SpreadsheetApp.openById(EPP_APP.SPREADSHEET_ID),c={ss:ss};Object.keys(EPP_APP.HOJAS).forEach(k=>c[k]=ss.getSheetByName(EPP_APP.HOJAS[k]));return c;}
-function configuracion_(ctx){
-  exigir_(ctx.config,'INSTALACION','Falta instalar la hoja Configuración.');
-  const c={};filas_(ctx.config).forEach(r=>{const k=texto_(r[0]);if(k){exigir_(!Object.prototype.hasOwnProperty.call(c,k),'CONFIGURACION','Clave duplicada en Configuración: '+k+'.');c[k]=r[1]}});
-  if(c.MAX_KB_IMAGEN==null)c.MAX_KB_IMAGEN=512;
-  if(c.SEGUNDOS_CACHE_IMAGEN==null)c.SEGUNDOS_CACHE_IMAGEN=120;
-  if(c.MAX_INTENTOS_INGRESO==null)c.MAX_INTENTOS_INGRESO=20;
-  if(c.MINUTOS_BLOQUEO_INGRESO==null)c.MINUTOS_BLOQUEO_INGRESO=1;
-  // No se inventan ventanas si falta configuración.
-  configuracionRequerida_().forEach(k=>exigir_(Object.prototype.hasOwnProperty.call(c,k),'CONFIGURACION','Falta la clave '+k+' en Configuración.'));
-  c.ZONA_HORARIA=texto_(c.ZONA_HORARIA);try{Utilities.formatDate(ahora_(),c.ZONA_HORARIA,'yyyy-MM-dd')}catch(e){fallar_('CONFIGURACION','Zona horaria no válida.');}
-  ['FECHA_INICIO','FECHA_FIN'].forEach(k=>{c[k]=fechaConfig_(c[k],c.ZONA_HORARIA);exigir_(/^\d{4}-\d{2}-\d{2}$/.test(c[k])&&!isNaN(Date.parse(c[k]+'T00:00:00Z'))&&new Date(c[k]+'T00:00:00Z').toISOString().slice(0,10)===c[k],'CONFIGURACION','Complete '+k+' como AAAA-MM-DD.');});
-  ['HORA_INICIO','HORA_FIN'].forEach(k=>{c[k]=horaConfig_(c[k],c.ZONA_HORARIA);exigir_(/^([01]\d|2[0-3]):[0-5]\d$/.test(c[k]),'CONFIGURACION','Revise '+k+' (HH:mm).');});
-  exigir_(c.FECHA_INICIO+' '+c.HORA_INICIO<=c.FECHA_FIN+' '+c.HORA_FIN,'CONFIGURACION','El fin debe ser posterior al inicio.');
-  if(si_(c.HORARIO_DIARIO))exigir_(c.HORA_INICIO<=c.HORA_FIN,'CONFIGURACION','Para horario diario la hora final debe ser posterior a la inicial; use ventana continua para turnos nocturnos.');
-  c.PERIODO_ID=texto_(c.PERIODO_ID);exigir_(/^[\w.-]{1,60}$/.test(c.PERIODO_ID),'CONFIGURACION','PERIODO_ID solo admite letras sin tilde, números, guion, punto y guion bajo.');
-  c.DIAS=texto_(c.DIAS_HABILITADOS).split(',').map(x=>Number(x.trim()));exigir_(c.DIAS.length&&c.DIAS.every(x=>Number.isInteger(x)&&x>=1&&x<=7),'CONFIGURACION','DIAS_HABILITADOS debe usar números del 1 al 7.');
-  const limites={MAX_KB_IMAGEN:[64,2048],SEGUNDOS_CACHE_IMAGEN:[30,600],MAX_MATERIALES_POR_PEDIDO:[1,100],MAX_CANTIDAD_POR_MATERIAL:[0,1000000],MINUTOS_SESION:[5,720],MAX_INTENTOS_INGRESO:[5,50],MINUTOS_BLOQUEO_INGRESO:[1,60]};
-  Object.keys(limites).forEach(k=>{const n=Number(c[k]),r=limites[k];exigir_(Number.isSafeInteger(n)&&n>=r[0]&&n<=r[1],'CONFIGURACION','Valor inválido para '+k+'.');c[k]=n;});
-  return c;
+
+function clearPrivateDOM(){clearImageState();['profileName','profileDni','profileRole','profileArea','existingText','existingMeta','catalog','modalContent','modalActions'].forEach(id=>$(id).replaceChildren());message('workspaceError');message('modalError');$('materialQuery').value=''}
+function block(a){state.access=a;state.token='';state.data=null;state.pending=null;state.receipt=null;closeModal(true);clearPrivateDOM();$('loginDni').value='';$('loginNumero').value='';screen('blocked');$('blockedMessage').textContent=a.mensaje||'Aplicativo deshabilitado.';$('blockedPeriod').textContent=a.inicio?`${a.nombre||a.periodo}\nDesde ${a.inicio} hasta ${a.fin}\n${a.zona}${a.horarioDiario?' · Horario diario '+a.horaInicio+'–'+a.horaFin:''}`:''}
+async function checkStatus(initial=false){if(initial)screen('loading');try{const d=await api('estado'),a=d.acceso,previous=state.access?.periodo;state.access=a;if(!a.habilitado){block(a);return}$('periodLabel').textContent=(a.nombre||'Solicitud de EPP')+' · '+a.periodo;$('loginPeriod').textContent=(a.nombre||a.periodo)+' · '+a.zona;if(state.token&&previous&&previous!==a.periodo){logout(false);message('loginError','Comenzó otro período. Vuelva a ingresar.');return}if(!state.token)screen('login');else if(state.data&&!state.busy&&!state.pending)await syncInventory()}catch(e){if(initial){screen('blocked');$('blockedMessage').textContent=e.message;$('blockedPeriod').textContent='No se ha comprobado la disponibilidad del servicio.'}}}
+$('loginDni').addEventListener('input',()=>{$('loginDni').value=$('loginDni').value.replace(/\D/g,'')});
+$('loginNumero').addEventListener('input',()=>{$('loginNumero').value=$('loginNumero').value.replace(/\D/g,'')});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(state.busy)return;const dni=$('loginDni').value.trim(),clave=$('loginNumero').value.trim();if(!/^\d{8}$/.test(dni)||!/^\d{1,15}$/.test(clave)){message('loginError','Ingrese su DNI de 8 dígitos y el N° registrado en Personal.');return}state.busy=true;$('loginButton').disabled=true;$('loginButton').innerHTML='<span class="spinner"></span>Ingresando…';message('loginError');try{const d=await api('iniciarSesion',{dni,clave});state.token=d.token;state.data=d;state.mode=d.solicitud?'VER':'NUEVO';$('loginNumero').value='';setDraft();render();screen('workspace')}catch(err){message('loginError',err.message)}finally{state.busy=false;$('loginButton').disabled=false;$('loginButton').textContent='Ingresar';if(state.data)render()}});
+function logout(confirmChanges=true){if(state.busy&&confirmChanges)return;if(confirmChanges&&state.pending){message('workspaceError','Hay un envío pendiente de confirmar. Reintente la misma operación antes de salir.');return}state.token='';state.data=null;state.pending=null;state.receipt=null;state.draft.clear();$('loginDni').value='';$('loginNumero').value='';closeModal(true);clearPrivateDOM();if(state.access?.habilitado)screen('login');else checkStatus()}
+$('logout').onclick=()=>logout();
+function setDraft(){state.draft=new Map((state.data.solicitud?.items||[]).map(x=>[x.material,x.cantidad]))}
+function render(){const d=state.data;if(!d)return;const p=d.persona,old=d.solicitud,editing=state.mode!=='VER';$('profileName').textContent=p.nombre;$('profileDni').textContent='DNI '+p.dni;$('profileRole').textContent=p.cargo||'—';$('profileArea').textContent=p.area||'—';$('modeBadge').textContent={VER:'Solicitud registrada',NUEVO:'Nueva solicitud',EDITAR:'Editando solicitud',ADICIONAR:'Adicionando EPP'}[state.mode];$('modeText').innerHTML=state.mode==='VER'?'Su pedido está registrado. Puede editar, adicionar o anular según la configuración.':state.mode==='ADICIONAR'?'Toque otro EPP y elija su talla, o use <strong>+ / −</strong> para aumentar cantidades. Lo ya reservado se conserva.':'Toque un EPP y elija su talla en la ventana. Después use <strong>+ / −</strong> para indicar la cantidad.';show('existingNotice',!!old);if(old){$('existingText').textContent=d.reglas.mensajeExistente;$('existingMeta').textContent=old.folio+' · Versión '+old.version+' · '+dateText(old.actualizado)}show('editOrder',!!old&&!editing&&d.reglas.editar);show('addOrder',!!old&&!editing&&d.reglas.adicionar);show('cancelOrder',!!old&&!editing&&d.reglas.anular);show('discardEdit',!!old&&editing);show('orderActions',!!old);show('orderBottom',editing);renderCatalog()}
+function catalogCards(){
+  const cards=[],groups=new Map();
+  (state.data?.catalogo||[]).forEach(x=>{
+    if(!x.grupoId){cards.push({key:'M:'+x.material,grupoId:'',label:x.descripcion,variants:[x]});return}
+    let g=groups.get(x.grupoId);
+    if(!g){g={key:x.grupoId,grupoId:x.grupoId,label:x.grupo,variants:[]};groups.set(x.grupoId,g);cards.push(g)}
+    g.variants.push(x);
+  });return cards;
 }
-function configuracionRequerida_(){return ['HABILITADO','PERIODO_ID','PERIODO_NOMBRE','ZONA_HORARIA','FECHA_INICIO','FECHA_FIN','HORA_INICIO','HORA_FIN','HORARIO_DIARIO','DIAS_HABILITADOS','PERMITIR_EDITAR','PERMITIR_ADICIONAR','PERMITIR_ANULAR','MAX_MATERIALES_POR_PEDIDO','MAX_CANTIDAD_POR_MATERIAL','MINUTOS_SESION','MENSAJE_DESHABILITADO','MENSAJE_ANTES_INICIO','MENSAJE_PERIODO_CONCLUIDO','MENSAJE_FUERA_HORARIO','MENSAJE_SOLICITUD_EXISTENTE','MENSAJE_SIN_STOCK'];}
-function fechaConfig_(v,z){return v instanceof Date?Utilities.formatDate(v,z,'yyyy-MM-dd'):texto_(v);}
-function horaConfig_(v,z){return v instanceof Date?Utilities.formatDate(v,z,'HH:mm'):texto_(v);}
-function estadoAcceso_(ctx){
-  let c;
-  try{
-    if(!ctx.config)return {habilitado:false,codigo:'INSTALACION',mensaje:'Aplicativo pendiente de instalación.'};
-    const raw={};filas_(ctx.config).forEach(r=>raw[texto_(r[0])]=r[1]);
-    if(!si_(raw.HABILITADO))return {habilitado:false,codigo:'MANUAL',mensaje:texto_(raw.MENSAJE_DESHABILITADO)||'Aplicativo deshabilitado.'};
-    c=configuracion_(ctx);ctx.cfg=c;
-    ['personal','epp','pedidos','solicitudes','operaciones','auditoria'].forEach(k=>requerirCab_(ctx[k],EPP_APP.CAB[k]));
-    exigir_(!filas_(ctx.pedidos).some(r=>texto_(r[0])&&!texto_(r[13])),'MIGRACION','Hay pedidos del sistema anterior pendientes de migración. Administración debe revisarlos.');
-    const now=ahora_(),dia=Utilities.formatDate(now,c.ZONA_HORARIA,'yyyy-MM-dd'),hora=Utilities.formatDate(now,c.ZONA_HORARIA,'HH:mm');
-    const diaSem=((new Date(dia+'T12:00:00Z').getUTCDay()+6)%7)+1;
-    const a={habilitado:true,codigo:'ABIERTO',mensaje:'Período de pedidos habilitado.',periodo:c.PERIODO_ID,nombre:texto_(c.PERIODO_NOMBRE),zona:c.ZONA_HORARIA,inicio:c.FECHA_INICIO+' '+c.HORA_INICIO,fin:c.FECHA_FIN+' '+c.HORA_FIN,horarioDiario:si_(c.HORARIO_DIARIO),horaInicio:c.HORA_INICIO,horaFin:c.HORA_FIN,dias:c.DIAS,servidor:now.toISOString()};
-    if(dia+' '+hora<c.FECHA_INICIO+' '+c.HORA_INICIO){a.habilitado=false;a.codigo='ANTES';a.mensaje=texto_(c.MENSAJE_ANTES_INICIO);}
-    else if(dia+' '+hora>c.FECHA_FIN+' '+c.HORA_FIN){a.habilitado=false;a.codigo='CONCLUIDO';a.mensaje=texto_(c.MENSAJE_PERIODO_CONCLUIDO);}
-    else if(c.DIAS.indexOf(diaSem)<0||(si_(c.HORARIO_DIARIO)&&(hora<c.HORA_INICIO||hora>c.HORA_FIN))){a.habilitado=false;a.codigo='HORARIO';a.mensaje=texto_(c.MENSAJE_FUERA_HORARIO);}
-    return a;
-  }catch(e){return {habilitado:false,codigo:e.codigo||'CONFIGURACION',mensaje:e.codigo?e.message:'Administración debe revisar la configuración.'};}
+function selectedOf(card){return card.variants.filter(x=>(state.draft.get(x.material)||0)>0)}
+function renderCatalog(){
+  if(!state.data)return;
+  const q=norm($('materialQuery').value),edit=state.mode!=='VER',oldItems=new Map((state.data.solicitud?.items||[]).map(x=>[x.material,x.cantidad]));
+  const list=catalogCards().filter(c=>norm(c.label+' '+c.variants.map(x=>x.material+' '+x.descripcion+' '+(x.talla||'')).join(' ')).includes(q));
+  $('catalog').innerHTML=list.map(card=>{
+    const selected=selectedOf(card),single=selected.length===1?selected[0]:null,grouped=!!card.grupoId,multi=selected.length>1;
+    const first=single||card.variants.find(x=>x.maximo>0)||card.variants[0],image=(single?.tieneImagen?single:null)||card.variants.find(x=>x.tieneImagen)||first;
+    const n=selected.reduce((a,x)=>a+(state.draft.get(x.material)||0),0),available=card.variants.filter(x=>x.maximo>0).length,empty=available===0,locked=!edit||!!state.pending||state.busy;
+    const min=state.mode==='ADICIONAR'&&single?(oldItems.get(single.material)||0):0,max=single?single.maximo:first.maximo;
+    const code=multi?selected.length+' tallas registradas':single?single.material:grouped?'Toque para elegir talla':first.material;
+    const badge=empty?'Sin stock':multi?selected.length+' tallas':grouped&&!single?available+' talla'+(available===1?'':'s'):grouped?'T:'+single.talla+' · Máx. '+single.maximo:'Máx. '+first.maximo+' '+first.base;
+    const desc=multi?'Tallas '+selected.map(x=>x.talla+' ('+state.draft.get(x.material)+')').join(', ')+(edit?' · Toque para gestionar':''):grouped&&!single?(empty?state.data.reglas.mensajeSinStock:'Seleccione una talla para este EPP'):empty?state.data.reglas.mensajeSinStock:'Libre: '+first.stockLibre+' '+first.base+(first.reservado?' · Su reserva: '+first.reservado:'');
+    const label=card.label+(single?.talla?', talla '+single.talla:'')+(n?', '+n+' unidades':'');
+    return `<article class="epp-card ${n?'seleccionado':''} ${empty?'unavailable':''}${multi?' legacy-multi':''}" data-material="${esc(single?.material||first.material)}" data-selected-material="${esc(single?.material||'')}" data-grupo="${esc(card.grupoId)}" data-card="${esc(card.key)}" role="group" aria-label="${esc(label)}" ${grouped&&edit?'aria-haspopup="dialog"':''} aria-disabled="${locked||empty}" tabindex="${locked||empty?-1:0}">${iconMarkup({...image,descripcion:card.label})}<span class="stock-badge">${esc(badge)}</span><span class="check" aria-hidden="true">✓</span><div class="cardbody"><div class="material-code">${esc(code)}</div><div class="nombre">${esc(card.label)}</div>${grouped&&single?`<div class="talla-elegida">Talla ${esc(single.talla)}${edit?' · Cambiar':''}</div>`:''}<div class="desc">${esc(desc)}</div><div class="imageNote" data-image-note>${esc(image.avisoIcono||'')}</div><div class="stepper"><button type="button" data-step="-1" aria-label="Reducir ${esc(card.label)}" ${locked||multi||n<=min?'disabled':''}>−</button><input type="number" inputmode="numeric" aria-label="Cantidad de ${esc(card.label)}" value="${n}" min="${min}" max="${max}" ${locked||multi||empty?'disabled':''}><button type="button" data-step="1" aria-label="Aumentar ${esc(card.label)}" ${locked||multi||n>=max?'disabled':''}>＋</button></div></div></article>`;
+  }).join('');
+  show('emptyCatalog',!list.length);
+  let units=0,kinds=0;state.draft.forEach(n=>{if(n>0){units+=n;kinds++}});
+  $('selectedUnits').textContent=units+' unidad'+(units===1?'':'es');$('selectedKinds').textContent=kinds+' seleccionado'+(kinds===1?'':'s');
+  $('reviewOrder').disabled=!kinds||state.busy||!!state.pending;scheduleImageLoading();
 }
-// El N° es el VALOR de la columna A, no el número físico de la fila.
-function numeroPersonal_(v){const n=texto_(v);return /^\d{1,15}$/.test(n)?n.replace(/^0+(?=\d)/,''):'';}
-function personal_(ctx){
-  requerirCab_(ctx.personal,EPP_APP.CAB.personal);const vistos={};
-  return filas_(ctx.personal).map((r,i)=>({r:r,fila:i+2})).filter(x=>x.r.some(v=>texto_(v))).map(x=>{
-    const r=x.r;let dni=texto_(r[1]).replace(/\D/g,'');if(dni.length>0&&dni.length<8)dni=dni.padStart(8,'0');
-    exigir_(/^\d{8}$/.test(dni)&&texto_(r[2]),'PERSONAL','Revise DNI y Nombre en Personal, fila '+x.fila+'.');
-    exigir_(!vistos[dni],'PERSONAL','Hay un DNI duplicado en Personal.');vistos[dni]=true;
-    return {numero:numeroPersonal_(r[0]),dni:dni,nombre:texto_(r[2]),cargo:texto_(r[3]),area:texto_(r[4]),ref:referencia_(dni)};
-  });
+let pickerScroll=0,pickerGroupId='';
+function tallaOrder(a,b){
+  const order={'xxxs':0,'3xs':0,'xxs':1,'2xs':1,'xs':2,'s':3,'m':4,'l':5,'xl':6,'xxl':7,'2xl':7,'xxxl':8,'3xl':8,'4xl':9,'5xl':10,'unica':99};
+  const x=norm(a.talla).trim(),y=norm(b.talla).trim();
+  if(Object.prototype.hasOwnProperty.call(order,x)&&Object.prototype.hasOwnProperty.call(order,y))return order[x]-order[y];
+  return x.localeCompare(y,'es',{numeric:true,sensitivity:'base'});
 }
-function versionIngreso_(p){return hmac_('numero:'+p.dni+':'+p.numero).slice(0,24);}
-function iniciarSesion_(ctx,d){
-  const dni=texto_(d.dni),clave=numeroPersonal_(d.clave);
-  exigir_(/^\d{8}$/.test(dni)&&clave!=='','INGRESO','Ingrese su DNI de 8 dígitos y el N° registrado en Personal.');
-  const props=PropertiesService.getScriptProperties(),key='EPP_INTENTO_NUMERO_'+referencia_(dni),now=ahora_().getTime();
-  let intento;try{intento=JSON.parse(props.getProperty(key)||'null')}catch(e){}
-  exigir_(!intento||intento.hasta<=now||intento.n<ctx.cfg.MAX_INTENTOS_INGRESO,'INGRESO_BLOQUEADO','Espere '+ctx.cfg.MINUTOS_BLOQUEO_INGRESO+' minuto(s) antes de volver a intentar.');
-  const p=personal_(ctx).find(x=>x.dni===dni);
-  if(!p||!p.numero||!iguales_(hash_(clave),hash_(p.numero))){
-    const n=intento&&intento.hasta>now?intento.n+1:1;
-    props.setProperty(key,JSON.stringify({n:n,hasta:now+ctx.cfg.MINUTOS_BLOQUEO_INGRESO*60000}));
-    fallar_('INGRESO','El DNI y la clave no coinciden con el registro de Personal.');
+function focusPickerCard(){
+  const card=[...$('catalog').querySelectorAll('[data-grupo]')].find(x=>x.dataset.grupo===pickerGroupId);
+  card?.focus({preventScroll:true});window.scrollTo(0,pickerScroll);pickerGroupId='';
+}
+function openSizePicker(grupoId){
+  if(state.mode==='VER'||state.pending||state.busy)return;
+  const card=catalogCards().find(x=>x.grupoId===grupoId);if(!card||!card.variants.some(x=>x.maximo>0))return;
+  pickerScroll=window.scrollY;pickerGroupId=grupoId;
+  const current=selectedOf(card);
+  // Compatibilidad: una agrupación nueva no elimina tallas que ya estaban reservadas.
+  if(current.length>1){openLegacySizePicker(card,current);return}
+  const old=new Set((state.data.solicitud?.items||[]).filter(x=>card.variants.some(v=>v.material===x.material)).map(x=>x.material));
+  const restricted=state.mode==='ADICIONAR'&&old.size>0;
+  const rows=[...card.variants].sort(tallaOrder).map(v=>{
+    const selected=current.some(x=>x.material===v.material),blocked=v.maximo===0||(restricted&&!old.has(v.material));
+    return `<button type="button" class="size-option ${selected?'actual':''}" data-size-material="${esc(v.material)}" ${blocked?'disabled':''} aria-label="${esc('Talla '+v.talla+', código '+v.material+', máximo '+v.maximo+(selected?', elegida':''))}" title="${esc(v.maximo===0?'Sin stock':restricted&&!old.has(v.material)?'Para cambiar de talla use Editar':'Seleccionar talla '+v.talla)}"><span class="size-code">${esc(v.material)}</span><strong class="size-number">${esc(v.talla)}</strong><span class="size-stock">${v.maximo>0?'Máx. '+v.maximo:'Sin stock'}${selected?'<br>✓ Elegida':''}</span></button>`;
+  }).join('');
+  openModal(`<h2 id="modalTitle">Seleccione una talla</h2><div class="picker-name">${esc(card.label)}</div><p class="picker-hint">${restricted?'Ya tiene una talla guardada. Para cambiarla use Editar; Adicionar conserva lo reservado.':'Toque la talla para elegirla y volver a la lista de EPP.'}</p><div class="size-head"><span>Código</span><span>Talla</span><span>Puede pedir</span></div><div class="size-list" role="group" aria-label="Tallas disponibles">${rows}</div>`,[{label:'Volver sin cambiar',click:()=>closeModal()}],{picker:true});
+  $('modalContent').querySelectorAll('[data-size-material]').forEach(b=>b.onclick=()=>chooseSize(grupoId,b.dataset.sizeMaterial));
+  ($('modalContent').querySelector('.size-option.actual:not(:disabled)')||$('modalContent').querySelector('.size-option:not(:disabled)'))?.focus({preventScroll:true});
+}
+function chooseSize(grupoId,material){
+  if(state.mode==='VER'||state.pending||state.busy)return;
+  const card=catalogCards().find(x=>x.grupoId===grupoId),chosen=card?.variants.find(x=>x.material===material);
+  if(!card||!chosen||chosen.maximo<1)return;
+  const previous=selectedOf(card),old=(state.data.solicitud?.items||[]).filter(x=>card.variants.some(v=>v.material===x.material));
+  if(previous.length>1){openLegacySizePicker(card,previous);return}
+  if(state.mode==='ADICIONAR'&&old.length){
+    if(!old.some(x=>x.material===material)){message('modalError','Para cambiar la talla de un pedido guardado utilice Editar.');return}
+    closeModal();return;
   }
-  props.deleteProperty(key);
-  const token=firmar_({ref:p.ref,periodo:ctx.cfg.PERIODO_ID,exp:now+ctx.cfg.MINUTOS_SESION*60000,v:versionIngreso_(p)});
-  const result=datosUsuario_(ctx,{ref:p.ref,persona:p});result.token=token;return result;
+  const amount=Math.max(1,previous.reduce((a,x)=>a+(state.draft.get(x.material)||0),0));
+  card.variants.forEach(x=>state.draft.delete(x.material));state.draft.set(material,Math.min(amount,chosen.maximo));
+  renderCatalog();closeModal();
+  message('workspaceError',amount>chosen.maximo?'La talla '+chosen.talla+' tiene un máximo de '+chosen.maximo+' '+chosen.base+'. La cantidad se ajustó; revísela antes de guardar.':'');
 }
-function validarSesion_(ctx,token){
-  const x=verificar_(texto_(token));
-  exigir_(x&&x.exp>ahora_().getTime()&&x.periodo===ctx.cfg.PERIODO_ID,'SESION','La sesión venció o cambió el período. Ingrese de nuevo con su DNI y clave.');
-  const p=personal_(ctx).find(a=>a.ref===x.ref);
-  exigir_(p&&p.numero&&iguales_(x.v,versionIngreso_(p)),'SESION','El registro de Personal cambió. Vuelva a ingresar.');
-  return {ref:x.ref,persona:p};
-}
-function tallaTexto_(v){return texto_(v).replace(/^(?:talla\s*[:.-]?\s*|t\s*:\s*)/i,'').trim();}
-function tallaDescripcion_(v){const m=/(?:\bTALLA\s*[:.-]?\s*|\bT\s*:\s*)([\wÁÉÍÓÚÜÑáéíóúüñ./-]+)\s*$/i.exec(texto_(v));return m?tallaTexto_(m[1]):'';}
-function catalogo_(ctx){
-  requerirCab_(ctx.epp,EPP_APP.CAB.epp);const vistos={},tallas={};
-  const headers=cabeceras_(ctx.epp),hayGrupo=headers[5]==='grupo',hayTalla=headers[6]==='talla';
-  const flotantes={};
-  if(typeof ctx.epp.getImages==='function')ctx.epp.getImages().forEach(img=>{const anchor=img.getAnchorCell();if(anchor.getColumn()===3)flotantes[anchor.getRow()]=true;});
-  return filas_(ctx.epp).map((r,i)=>{
-    const grupo=hayGrupo?texto_(r[5]):'',talla=grupo?(tallaTexto_(hayTalla?r[6]:'')||tallaDescripcion_(r[1])):'';
-    return Object.assign({material:texto_(r[0]),descripcion:texto_(r[1]),stock:r[3],base:texto_(r[4]),fila:i+2,grupo:grupo,grupoId:grupo?'G-'+hash_(normal_(grupo)).slice(0,20):'',talla:talla},metaIcono_(leerIconoCatalogo_(ctx,i+2,r[2]),!!flotantes[i+2]));
-  }).filter(x=>x.material||x.descripcion).map(x=>{
-    exigir_(x.material&&x.descripcion&&x.base&&!vistos[x.material],'CATALOGO','Revise Material, Descripción y base, o materiales duplicados, en EPP fila '+x.fila+'.');
-    exigir_(texto_(x.stock)!==''&&Number.isSafeInteger(Number(x.stock))&&Number(x.stock)>=0&&Number(x.stock)<=1000000000,'CATALOGO','Stock debe ser entero entre 0 y 1000000000 en EPP fila '+x.fila+'.');
-    if(x.grupo){
-      exigir_(x.grupo.length<=150&&x.talla&&x.talla.length<=30,'GRUPOS','Complete Grupo y Talla en EPP fila '+x.fila+'. Si no necesita tallas, deje Grupo vacío.');
-      const k=x.grupoId+'|'+normal_(x.talla);
-      exigir_(!tallas[k],'GRUPOS','La talla '+x.talla+' está repetida en el grupo '+x.grupo+'. Use un grupo distinto para cada modelo.');tallas[k]=true;
-    }
-    vistos[x.material]=true;x.stock=Number(x.stock);return x;
+function openLegacySizePicker(card,selected){
+  const old=new Map((state.data.solicitud?.items||[]).map(x=>[x.material,x.cantidad]));
+  const rows=[...selected].sort(tallaOrder).map(v=>{
+    const n=state.draft.get(v.material)||0,min=state.mode==='ADICIONAR'?(old.get(v.material)||0):0;
+    return `<div class="legacy-row" data-legacy-material="${esc(v.material)}" data-min="${min}" data-max="${v.maximo}"><div><strong>Talla ${esc(v.talla)}</strong><div class="small muted">${esc(v.material)} · Máx. ${v.maximo}</div></div><div class="legacy-stepper"><button type="button" data-legacy-step="-1" aria-label="Reducir talla ${esc(v.talla)}" ${n<=min?'disabled':''}>−</button><input type="number" inputmode="numeric" min="${min}" max="${v.maximo}" value="${n}" aria-label="Cantidad talla ${esc(v.talla)}"><button type="button" data-legacy-step="1" aria-label="Aumentar talla ${esc(v.talla)}" ${n>=v.maximo?'disabled':''}>＋</button></div></div>`;
+  }).join('');
+  openModal(`<h2 id="modalTitle">Tallas ya registradas</h2><div class="picker-name">${esc(card.label)}</div><p class="picker-hint">Este pedido ya tenía varias tallas del mismo grupo. Se conservan todas. ${state.mode==='ADICIONAR'?'Puede aumentar lo reservado; para quitar o cambiar tallas use Editar.':'Use + / − para ajustar cada cantidad, o 0 para quitarla. Si deja una sola talla, podrá cambiarla al volver a tocar la tarjeta.'}</p><div>${rows}</div>`,[{label:'Volver a la lista de EPP',click:()=>closeModal()}],{picker:true});
+  $('modalContent').querySelectorAll('[data-legacy-material]').forEach(row=>{
+    row.querySelectorAll('[data-legacy-step]').forEach(b=>b.onclick=()=>legacyQuantity(row,Number(row.querySelector('input').value)+Number(b.dataset.legacyStep)));
+    row.querySelector('input').onchange=e=>legacyQuantity(row,e.target.value);
   });
 }
-function validarUnaTalla_(items,anteriores,by){
-  const agrupar=list=>{const grupos={};(list||[]).forEach(x=>{const e=by[x.material];if(e&&e.grupoId)(grupos[e.grupoId]||(grupos[e.grupoId]=[])).push(x.material);});return grupos;};
-  const old=agrupar(anteriores),next=agrupar(items);
-  Object.keys(next).forEach(g=>{
-    // Conserva varias tallas de un pedido anterior solo si son las mismas variantes.
-    // Se permite retirarlas o pasar a una talla; no crear otra combinación múltiple.
-    exigir_(next[g].length<=1||(old[g]&&next[g].every(m=>old[g].includes(m))),'TALLA_GRUPO','Seleccione una sola talla por grupo de EPP. Para cambiar la talla de una solicitud guardada use Editar.');
+function legacyQuantity(row,value){
+  changeQuantity(row.dataset.legacyMaterial,value);
+  const n=state.draft.get(row.dataset.legacyMaterial)||0;row.querySelector('input').value=n;
+  row.querySelector('[data-legacy-step="-1"]').disabled=n<=Number(row.dataset.min);row.querySelector('[data-legacy-step="1"]').disabled=n>=Number(row.dataset.max);
+}
+
+const imageCache=new Map(),imageErrors=new Map(),imageQueued=new Set();
+let imageQueue=[],imageActive=0,imageObserver=null;
+function iconMarkup(x){
+  const title=x.avisoIcono||x.descripcion;
+  return `<div class="cardmedia ${x.tieneImagen?'hasimage':''}" ${x.tieneImagen?'data-image="'+esc(x.material)+'"':''} title="${esc(title)}"><span aria-hidden="true">${esc(x.icono||'🦺')}</span></div>`;
+}
+function imageNodes(material){return [...document.querySelectorAll('.cardmedia[data-image]')].filter(n=>n.dataset.image===material);}
+function imageNote(node,text){const note=node.closest('[data-material]')?.querySelector('[data-image-note]');if(note)note.textContent=text;}
+function markImageError(node,text){node.replaceChildren(document.createTextNode('🦺'));node.title=text;imageNote(node,text);}
+function putImage(node,src,material){
+  const img=document.createElement('img');img.alt='Imagen de '+(state.data?.catalogo.find(x=>x.material===material)?.descripcion||material);img.loading='lazy';img.decoding='async';
+  img.addEventListener('error',()=>{imageCache.delete(material);const msg='No se pudo mostrar la imagen. Vuelva a insertarla en la celda Icono.';imageErrors.set(material,{message:msg,expiresAt:Date.now()+60000});markImageError(node,msg);},{once:true});
+  img.src=src;node.replaceChildren(img);imageNote(node,state.data?.catalogo.find(x=>x.material===material)?.avisoIcono||'');
+}
+function scheduleImageLoading(){
+  if(imageObserver)imageObserver.disconnect();
+  const nodes=document.querySelectorAll('.cardmedia[data-image]');
+  if(!nodes.length||!state.token)return;
+  if('IntersectionObserver' in window)imageObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){queueImage(entry.target.dataset.image);imageObserver.unobserve(entry.target);}})},{rootMargin:'180px'});
+  nodes.forEach(node=>{const material=node.dataset.image,c=imageCache.get(material),err=imageErrors.get(material);
+    if(c&&c.expiresAt>Date.now()){putImage(node,c.src,material);return}
+    imageCache.delete(material);
+    if(err&&err.expiresAt>Date.now()){markImageError(node,err.message);return}
+    imageErrors.delete(material);
+    if(imageObserver)imageObserver.observe(node);else queueImage(material);
   });
 }
-function descripcionConTalla_(item){
-  if(!item.talla)return item.descripcion;
+function queueImage(material){
+  const token=state.token,key=token+'|'+material;
+  if(!token||imageQueued.has(key))return;imageQueued.add(key);imageQueue.push({material,token,key});pumpImages();
+}
+function pumpImages(){
+  while(imageActive<2&&imageQueue.length){
+    const job=imageQueue.shift();if(job.token!==state.token){imageQueued.delete(job.key);continue}
+    imageActive++;
+    api('imagenMaterial',{token:job.token,material:job.material}).then(d=>{
+      if(job.token!==state.token||!state.data)return;
+      if(d.material!==job.material||typeof d.dataUrl!=='string'||!/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(d.dataUrl))throw new Error('El servicio devolvió una imagen no válida.');
+      imageErrors.delete(job.material);imageCache.set(job.material,{src:d.dataUrl,expiresAt:Date.now()+Math.max(1,Number(d.ttl)||30)*1000});imageNodes(job.material).forEach(node=>putImage(node,d.dataUrl,job.material));
+    }).catch(e=>{
+      if(job.token!==state.token||!state.data)return;
+      const msg=e.message||'Imagen no disponible.';imageErrors.set(job.material,{message:msg,expiresAt:Date.now()+60000});imageNodes(job.material).forEach(node=>markImageError(node,msg));
+    }).finally(()=>{imageActive--;imageQueued.delete(job.key);pumpImages();});
+  }
+}
+function clearImageState(){if(imageObserver)imageObserver.disconnect();imageQueue=[];imageCache.clear();imageErrors.clear();imageQueued.clear();}
+
+
+function changeQuantity(material,value){if(state.mode==='VER'||state.pending)return;const x=state.data.catalogo.find(e=>e.material===material);if(!x)return;const old=state.data.solicitud?.items.find(e=>e.material===material)?.cantidad||0,min=state.mode==='ADICIONAR'?old:0;let n=Number(value);if(!Number.isSafeInteger(n))n=min;if(n>x.maximo)message('workspaceError','La cantidad no puede superar '+x.maximo+' '+x.base+' para este material.');else message('workspaceError');n=Math.max(min,Math.min(n,x.maximo));if(n)state.draft.set(material,n);else state.draft.delete(material);renderCatalog()}
+function toggleMaterial(material){if(state.mode==='VER'||state.pending)return;const x=state.data.catalogo.find(a=>a.material===material);if(!x||!x.maximo)return;const n=state.draft.get(material)||0,min=state.mode==='ADICIONAR'?(state.data.solicitud?.items.find(a=>a.material===material)?.cantidad||0):0;changeQuantity(material,n>min?min:(n||1))}
+function cardAction(card){if(card.dataset.grupo)openSizePicker(card.dataset.grupo);else toggleMaterial(card.dataset.material)}
+$('catalog').onclick=e=>{const card=e.target.closest('[data-material]');if(!card)return;const material=card.dataset.selectedMaterial||card.dataset.material,b=e.target.closest('[data-step]');if(b){e.stopPropagation();changeQuantity(material,(state.draft.get(material)||0)+Number(b.dataset.step));return}if(e.target.closest('.stepper'))return;cardAction(card)};
+$('catalog').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&e.target.matches('[data-material]')){e.preventDefault();cardAction(e.target)}};
+$('catalog').addEventListener('change',e=>{if(e.target.tagName==='INPUT'){const card=e.target.closest('[data-material]');changeQuantity(card.dataset.selectedMaterial||card.dataset.material,e.target.value)}});
+$('materialQuery').oninput=renderCatalog;$('refreshStock').onclick=()=>syncInventory().catch(e=>message('workspaceError',e.message));
+$('editOrder').onclick=()=>{state.mode='EDITAR';message('workspaceError');render()};$('addOrder').onclick=()=>{state.mode='ADICIONAR';message('workspaceError');render()};$('discardEdit').onclick=()=>{state.mode='VER';setDraft();message('workspaceError');render()};
+function draftItems(){return [...state.draft].filter(([,n])=>n>0).map(([material,cantidad])=>({...(state.data.catalogo.find(x=>x.material===material)||state.data.solicitud?.items.find(x=>x.material===material)||{descripcion:'Material fuera de catálogo',base:''}),material,cantidad}))}
+function descriptionWithSize(x){
+  if(!x.talla)return x.descripcion;
   const suffix=/(?:\bTALLA\s*[:.-]?\s*|\bT\s*:\s*)([\wÁÉÍÓÚÜÑáéíóúüñ./-]+)\s*$/i;
-  const m=suffix.exec(item.descripcion||'');
-  return m?normal_(m[1])===normal_(item.talla)?item.descripcion:item.descripcion.replace(suffix,()=> 'T:'+item.talla):item.descripcion+' T:'+item.talla;
+  const m=suffix.exec(x.descripcion||'');
+  return m?norm(m[1])===norm(x.talla)?x.descripcion:x.descripcion.replace(suffix,()=> 'T:'+x.talla):x.descripcion+' T:'+x.talla;
 }
-function solicitudes_(ctx){return filas_(ctx.solicitudes).map((r,i)=>{if(!texto_(r[0]))return null;
-  let items;try{items=JSON.parse(r[11])}catch(e){fallar_('INTEGRIDAD','Items JSON inválido en Solicitudes_EPP.');}
-  return {fila:i+2,id:texto_(r[0]),folio:texto_(r[1]),periodo:texto_(r[2]),creado:texto_(r[3]),actualizado:texto_(r[4]),dni:texto_(r[5]),nombre:texto_(r[6]),cargo:texto_(r[7]),area:texto_(r[8]),estado:texto_(r[9]),version:Number(r[10]),items:items,stockAplicado:si_(r[12]),operacion:texto_(r[13])};
-}).filter(Boolean);}
-function activa_(ctx,dni){const list=solicitudes_(ctx).filter(x=>x.dni===dni&&x.periodo===ctx.cfg.PERIODO_ID&&x.estado==='ACTIVA');exigir_(list.length<=1,'INTEGRIDAD','Existe más de una solicitud activa. Administración debe revisar el historial.');return list[0]||null;}
-function publica_(p){if(!p)return null;return {id:p.id,folio:p.folio,periodo:p.periodo,creado:p.creado,actualizado:p.actualizado,estado:p.estado,version:p.version,items:p.items,operacion:p.operacion};}
-function inventarioPublico_(cat,p,c){const propios={};if(p&&p.estado==='ACTIVA')p.items.forEach(x=>propios[x.material]=x.cantidad);return cat.map(x=>{const reservado=propios[x.material]||0;const limite=x.stock+reservado;return {material:x.material,descripcion:x.descripcion,grupo:x.grupo,grupoId:x.grupoId,talla:x.talla,icono:x.icono,tieneImagen:x.tieneImagen,avisoIcono:x.avisoIcono,base:x.base,stockLibre:x.stock,reservado:reservado,maximo:c.MAX_CANTIDAD_POR_MATERIAL?Math.min(limite,c.MAX_CANTIDAD_POR_MATERIAL):limite};});}
-function datosUsuario_(ctx,s){const p=activa_(ctx,s.persona.dni),cat=catalogo_(ctx);return {ok:true,persona:{dni:s.persona.dni,nombre:s.persona.nombre,cargo:s.persona.cargo,area:s.persona.area},solicitud:publica_(p),catalogo:inventarioPublico_(cat,p,ctx.cfg),reglas:{editar:si_(ctx.cfg.PERMITIR_EDITAR),adicionar:si_(ctx.cfg.PERMITIR_ADICIONAR),anular:si_(ctx.cfg.PERMITIR_ANULAR),maxMateriales:ctx.cfg.MAX_MATERIALES_POR_PEDIDO,mensajeExistente:texto_(ctx.cfg.MENSAJE_SOLICITUD_EXISTENTE),mensajeSinStock:texto_(ctx.cfg.MENSAJE_SIN_STOCK)},periodo:ctx.cfg.PERIODO_ID};}
-function mutarPedido_(ctx,s,d){
-  servicioSheets_();
-  const op=texto_(d.idOperacion);exigir_(/^[A-Za-z0-9_-]{16,100}$/.test(op),'OPERACION','Identificador de operación inválido.');
-  const simples=d.accion==='guardar'?normalizarItems_(d.items):[];
-  const hash=hash_(JSON.stringify({accion:d.accion,ref:s.ref,periodo:ctx.cfg.PERIODO_ID,id:texto_(d.id),version:Number(d.version)||0,modo:texto_(d.modo),items:simples}));
-  const operacion=filas_(ctx.operaciones).find(r=>texto_(r[0])===op);
-  if(operacion){exigir_(operacion[1]===s.ref&&operacion[2]===ctx.cfg.PERIODO_ID&&operacion[3]===hash,'OPERACION','Este identificador ya se utilizó para otro contenido.');return JSON.parse(operacion[4]);}
-  const anterior=activa_(ctx,s.persona.dni),cat=catalogo_(ctx),by={};cat.forEach(x=>by[x.material]=x);
-  if(anterior)exigir_(texto_(d.id)===anterior.id&&Number(d.version)===anterior.version,'CONFLICTO','La solicitud cambió. Actualice los datos antes de guardar.');
-  else exigir_(!texto_(d.id)&&Number(d.version)===0,'CONFLICTO','La solicitud ya no está activa. Actualice los datos.');
-  let nueva,accion;
-  if(d.accion==='anular'){
-    exigir_(anterior,'CONFLICTO','No tiene una solicitud activa para anular.');exigir_(si_(ctx.cfg.PERMITIR_ANULAR),'RESTRICCION','Administración no permite anular solicitudes.');
-    exigir_(anterior.stockAplicado,'INTEGRIDAD','Este pedido debe migrarse antes de anular.');
-    nueva=Object.assign({},anterior,{estado:'ANULADA',version:anterior.version+1,actualizado:ahora_().toISOString(),operacion:op,stockAplicado:false});accion='ANULAR';
-  }else{
-    const modo=texto_(d.modo);
-    exigir_(simples.length&&simples.length<=ctx.cfg.MAX_MATERIALES_POR_PEDIDO,'CANTIDAD','Revise la cantidad de materiales seleccionados.');
-    if(anterior){
-      exigir_(anterior.stockAplicado,'INTEGRIDAD','Este pedido debe migrarse antes de editar.');
-      exigir_(modo==='EDITAR'||modo==='ADICIONAR','MODO','Seleccione editar o adicionar.');
-      exigir_(modo==='EDITAR'?si_(ctx.cfg.PERMITIR_EDITAR):si_(ctx.cfg.PERMITIR_ADICIONAR),'RESTRICCION','La acción seleccionada no está permitida.');
-      if(modo==='ADICIONAR')anterior.items.forEach(x=>exigir_(simples.some(y=>y.material===x.material&&y.cantidad>=x.cantidad),'RESTRICCION','Adicionar no permite reducir ni retirar materiales. Use Editar.'));
-    }else exigir_(modo==='NUEVO','MODO','Seleccione una nueva solicitud.');
-    validarUnaTalla_(simples,anterior?anterior.items:[],by);
-    const items=simples.map(x=>{const e=by[x.material];exigir_(e,'MATERIAL','Un material ya no está en EPP. Actualice el catálogo.');exigir_(!ctx.cfg.MAX_CANTIDAD_POR_MATERIAL||x.cantidad<=ctx.cfg.MAX_CANTIDAD_POR_MATERIAL,'CANTIDAD','Se excedió el máximo por material.');return {material:e.material,descripcion:e.descripcion,grupo:e.grupo,grupoId:e.grupoId,talla:e.talla,icono:e.icono,base:e.base,cantidad:x.cantidad};});
-    nueva={id:anterior?anterior.id:Utilities.getUuid(),folio:anterior?anterior.folio:folioNuevo_(ctx),periodo:ctx.cfg.PERIODO_ID,creado:anterior?anterior.creado:ahora_().toISOString(),actualizado:ahora_().toISOString(),dni:s.persona.dni,nombre:s.persona.nombre,cargo:s.persona.cargo,area:s.persona.area,estado:'ACTIVA',version:anterior?anterior.version+1:1,items:items,stockAplicado:true,operacion:op};
-    accion=anterior?modo:'CREAR';
-  }
-  const antes={},despues={};if(anterior)anterior.items.forEach(x=>antes[x.material]=x.cantidad);if(nueva.estado==='ACTIVA')nueva.items.forEach(x=>despues[x.material]=x.cantidad);
-  const req=[];Array.from(new Set(Object.keys(antes).concat(Object.keys(despues)))).forEach(material=>{
-    const e=by[material];exigir_(e,'MATERIAL','No elimine del catálogo un material que tiene reservas activas.');const disponible=e.stock+(antes[material]||0)-(despues[material]||0);
-    exigir_(disponible>=0,'SIN_STOCK','Stock insuficiente para '+e.descripcion+'. Actualice los datos.');
-    if(disponible!==e.stock)req.push(actualizarCelda_(ctx.epp.getSheetId(),e.fila,4,disponible));
-  });
-  const row=serializarSolicitud_(nueva);if(anterior)req.push(actualizarFila_(ctx.solicitudes.getSheetId(),anterior.fila,row));else req.push(anexarFilas_(ctx.solicitudes.getSheetId(),[row]));
-  reporteRequests_(ctx,nueva,req);
-  const resultado={ok:true,folio:nueva.folio,solicitud:publica_(nueva),mensaje:nueva.estado==='ANULADA'?'Solicitud anulada. El stock reservado fue devuelto.':'Pedido guardado correctamente.'};
-  req.push(anexarFilas_(ctx.operaciones.getSheetId(),[[op,s.ref,ctx.cfg.PERIODO_ID,hash,JSON.stringify(resultado),ahora_()]]));
-  req.push(anexarFilas_(ctx.auditoria.getSheetId(),[[ahora_(),op,nueva.id,nueva.folio,accion,nueva.version,s.ref,JSON.stringify(anterior?publica_(anterior):null),JSON.stringify(publica_(nueva))]]));
-  confirmarBatch_(ctx,req);return resultado;
-}
-function normalizarItems_(items){exigir_(Array.isArray(items)&&items.length<=100,'CANTIDAD','Lista de materiales inválida.');const seen={};return items.map(x=>{const m=texto_(x&&x.material),n=x&&x.cantidad;exigir_(m&&m.length<=100&&!seen[m]&&Number.isSafeInteger(n)&&n>0,'CANTIDAD','Material duplicado o cantidad inválida.');seen[m]=true;return {material:m,cantidad:n};}).sort((a,b)=>a.material.localeCompare(b.material));}
-function serializarSolicitud_(p){return [p.id,p.folio,p.periodo,p.creado,p.actualizado,p.dni,p.nombre,p.cargo,p.area,p.estado,p.version,JSON.stringify(p.items),p.stockAplicado?'SI':'NO',p.operacion];}
-function reporteRequests_(ctx,p,req){
-  const old=filas_(ctx.pedidos),restantes={};p.items.forEach(x=>restantes[x.material]=x);
-  old.forEach((r,i)=>{if(texto_(r[13])!==p.id)return;const item=restantes[texto_(r[10])];if(item){req.push(actualizarFila_(ctx.pedidos.getSheetId(),i+2,filaReporte_(p,item,p.estado==='ACTIVA'?'Registrado':'Anulado')));delete restantes[item.material];}else{const fila=r.slice(0,16);while(fila.length<16)fila.push('');fila[7]=0;fila[8]='Retirado';fila[12]=p.version;fila[14]=p.operacion;fila[15]='NO';req.push(actualizarFila_(ctx.pedidos.getSheetId(),i+2,fila));}});
-  const nuevas=Object.keys(restantes).map(k=>filaReporte_(p,restantes[k],p.estado==='ACTIVA'?'Registrado':'Anulado'));if(nuevas.length)req.push(anexarFilas_(ctx.pedidos.getSheetId(),nuevas));
-}
-function filaReporte_(p,item,estado){return [p.folio,new Date(p.actualizado),p.dni,p.nombre,p.cargo,p.area,descripcionConTalla_(item),item.cantidad,estado,p.periodo,item.material,item.base,p.version,p.id,p.operacion,p.stockAplicado?'SI':'NO'];}
-function folioNuevo_(ctx){let max=Number(PropertiesService.getScriptProperties().getProperty('contadorFolio'))||0;filas_(ctx.pedidos).forEach(r=>{const m=/^PED-(\d+)$/.exec(texto_(r[0]));if(m)max=Math.max(max,Number(m[1]));});const n=max+1;PropertiesService.getScriptProperties().setProperty('contadorFolio',String(n));return 'PED-'+String(n).padStart(5,'0');}
-function cell_(v){if(v instanceof Date)return {userEnteredValue:{stringValue:v.toISOString()}};if(typeof v==='number')return {userEnteredValue:{numberValue:v}};if(typeof v==='boolean')return {userEnteredValue:{boolValue:v}};return {userEnteredValue:{stringValue:String(v==null?'':v)}};}
-function actualizarCelda_(id,f,c,v){return {updateCells:{range:{sheetId:id,startRowIndex:f-1,endRowIndex:f,startColumnIndex:c-1,endColumnIndex:c},rows:[{values:[cell_(v)]}],fields:'userEnteredValue'}};}
-function actualizarFila_(id,f,values){return {updateCells:{range:{sheetId:id,startRowIndex:f-1,endRowIndex:f,startColumnIndex:0,endColumnIndex:values.length},rows:[{values:values.map(cell_)}],fields:'userEnteredValue'}};}
-function anexarFilas_(id,rows){return {appendCells:{sheetId:id,rows:rows.map(r=>({values:r.map(cell_)})),fields:'userEnteredValue'}};}
-function servicioSheets_(){exigir_(typeof Sheets!=='undefined'&&Sheets.Spreadsheets,'INSTALACION','Active Google Sheets API v4 en Servicios de Apps Script.');}
-function confirmarBatch_(ctx,req){try{Sheets.Spreadsheets.batchUpdate({requests:req},ctx.ss.getId());SpreadsheetApp.flush();}catch(e){console.error('Batch EPP: '+String(e));fallar_('CONFIRMACION_PENDIENTE','No se pudo confirmar la operación. Reintente la misma operación; no se descontará dos veces.');}}
-function secreto_(){const s=PropertiesService.getScriptProperties().getProperty('EPP_SECRETO');exigir_(s,'INSTALACION','Ejecute instalarSistemaEPP desde el editor.');return s;}
-function bytesHex_(b){return b.map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
-function hash_(s){return bytesHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s),Utilities.Charset.UTF_8));}
-function hmac_(s){return bytesHex_(Utilities.computeHmacSha256Signature(String(s),secreto_(),Utilities.Charset.UTF_8));}
-function referencia_(dni){return hmac_('persona:'+dni).slice(0,40);}
-function iguales_(a,b){a=String(a);b=String(b);let x=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)x|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return x===0;}
-function firmar_(d){const b=Utilities.base64EncodeWebSafe(JSON.stringify(d),Utilities.Charset.UTF_8).replace(/=+$/,'');return b+'.'+hmac_('sesion:'+b);}
-function verificar_(t){try{const p=t.split('.');if(p.length!==2||!iguales_(p[1],hmac_('sesion:'+p[0])))return null;return JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(p[0])).getDataAsString());}catch(e){return null;}}
-function claveNueva_(){return (Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'').slice(0,24);}
-
-
-// -------- Imágenes insertadas EN LA CELDA Icono; no enlaces ni objetos flotantes --------
-function esImagenCelda_(v){return !!v&&typeof v==='object'&&typeof v.getContentUrl==='function';}
-function leerIconoCatalogo_(ctx,fila,valor){
-  if(esImagenCelda_(valor)||(typeof valor==='string'&&valor.trim()))return valor;
-  // Respaldo para lecturas masivas que no materializan un CellImage.
-  const directo=ctx.epp.getRange(fila,3).getValue();
-  return esImagenCelda_(directo)?directo:valor;
-}
-function metaIcono_(valor,flotante){
-  if(esImagenCelda_(valor))return {icono:'🦺',tieneImagen:true,avisoIcono:flotante?'Hay una imagen flotante. Solo se mostrará la que está dentro de la celda.':''};
-  const t=texto_(valor),noTexto=/^(?:https?:|data:|=IMAGE\s*\()/i.test(t);
-  return {icono:t&&!noTexto?t.slice(0,24):'🦺',tieneImagen:false,avisoIcono:flotante?'La imagen está flotando. Insértela dentro de la celda Icono.':noTexto?'Use una imagen insertada en la celda, no un enlace o fórmula.':''};
-}
-function imagenMaterial_(ctx,sesion,d){
-  // La sesión y el horario ya se validaron. La descarga NO retiene el bloqueo de pedidos.
-  const material=texto_(d.material);exigir_(material&&material.length<=100,'IMAGEN','Material inválido.');
-  const e=catalogo_(ctx).find(x=>x.material===material);exigir_(e,'IMAGEN','Material no encontrado.');
-  const celda=ctx.epp.getRange(e.fila,3).getValue();
-  exigir_(esImagenCelda_(celda),'IMAGEN','La imagen debe estar dentro de la celda Icono; no sobre las celdas.');
-  const revision=PropertiesService.getScriptProperties().getProperty('EPP_REVISION_IMAGENES')||'1';
-  const key='EPP_IMG_'+hash_([ctx.ss.getId(),ctx.epp.getSheetId(),material,e.fila,revision,ctx.cfg.MAX_KB_IMAGEN,ctx.cfg.SEGUNDOS_CACHE_IMAGEN].join('|')).slice(0,44);
-  const cache=CacheService.getScriptCache(),cached=leerCacheImagen_(cache,key);
-  if(cached)return {ok:true,material:material,dataUrl:cached.dataUrl,ttl:cached.ttl};
-  let url;
-  try{url=celda.getContentUrl();}catch(err){fallar_('IMAGEN','No se pudo obtener la imagen de la celda. Vuelva a insertarla.');}
-  const response=descargarImagenGoogle_(url);
-  exigir_(response.getResponseCode()===200,'IMAGEN','No se pudo leer la imagen. Vuelva a insertarla dentro de la celda.');
-  const headers=response.getAllHeaders(),lengthKey=Object.keys(headers).find(k=>k.toLowerCase()==='content-length');
-  if(lengthKey)exigir_(!(Number(headers[lengthKey])>ctx.cfg.MAX_KB_IMAGEN*1024),'IMAGEN','La imagen supera el máximo de '+ctx.cfg.MAX_KB_IMAGEN+' KB. Reduzca el archivo original.');
-  const bytes=response.getBlob().getBytes();
-  exigir_(bytes.length>0&&bytes.length<=ctx.cfg.MAX_KB_IMAGEN*1024,'IMAGEN','La imagen supera el máximo de '+ctx.cfg.MAX_KB_IMAGEN+' KB. Reduzca su tamaño y vuelva a insertarla.');
-  const mime=mimeImagen_(bytes);exigir_(mime,'IMAGEN','Formato de imagen no admitido. Utilice PNG, JPG/JPEG, GIF o WebP convertido por la hoja. No se admite SVG.');
-  const payload='data:'+mime+';base64,'+Utilities.base64Encode(bytes),ttl=ctx.cfg.SEGUNDOS_CACHE_IMAGEN;
-  guardarCacheImagen_(cache,key,payload,ttl);
-  return {ok:true,material:material,dataUrl:payload,ttl:ttl};
-}
-function descargarImagenGoogle_(url){
-  // getContentUrl contiene una credencial temporal de lectura. Nunca se envía al cliente.
-  // Solo se admiten hosts de imágenes de Google y se valida cada redirección.
-  for(let i=0;i<4;i++){
-    const match=/^https:\/\/([a-z0-9.-]+)(?::443)?(?:[/?#]|$)/i.exec(String(url));
-    const host=match?match[1].toLowerCase():'';
-    const permitido=['googleusercontent.com','ggpht.com','gstatic.com','google.com'].some(x=>host===x||host.endsWith('.'+x));
-    exigir_(permitido,'IMAGEN','La imagen no tiene una dirección de contenido de Google admitida. Insértela directamente en la celda.');
-    let r;try{r=UrlFetchApp.fetch(String(url),{method:'get',muteHttpExceptions:true,followRedirects:false});}catch(err){fallar_('IMAGEN','No fue posible descargar la imagen de Google. Revise el permiso de conexión externa del script.');}
-    const code=r.getResponseCode();
-    if(code<300||code>=400)return r;
-    const headers=r.getAllHeaders(),k=Object.keys(headers).find(x=>x.toLowerCase()==='location');
-    exigir_(k,'IMAGEN','La imagen devolvió una redirección no válida.');
-    url=String(headers[k]);
-  }
-  fallar_('IMAGEN','Demasiadas redirecciones al leer la imagen.');
-}
-function mimeImagen_(bytes){
-  const b=i=>(bytes[i]+256)%256,txt=(i,n)=>Array.from({length:n},(_,j)=>String.fromCharCode(b(i+j))).join('');
-  if(bytes.length>=8&&b(0)===137&&txt(1,3)==='PNG'&&b(4)===13&&b(5)===10&&b(6)===26&&b(7)===10)return 'image/png';
-  if(bytes.length>=3&&b(0)===255&&b(1)===216&&b(2)===255)return 'image/jpeg';
-  if(bytes.length>=6&&(txt(0,6)==='GIF87a'||txt(0,6)==='GIF89a'))return 'image/gif';
-  if(bytes.length>=12&&txt(0,4)==='RIFF'&&txt(8,4)==='WEBP')return 'image/webp';
-  return '';
-}
-function guardarCacheImagen_(cache,key,payload,ttl){
-  try{
-    const tag=hash_(payload).slice(0,20),parts=Math.ceil(payload.length/85000),entries={};
-    for(let i=0;i<parts;i++)entries[key+'_'+tag+'_'+i]=payload.slice(i*85000,(i+1)*85000);
-    entries[key]=JSON.stringify({partes:parts,tag:tag,largo:payload.length,hasta:ahora_().getTime()+ttl*1000});
-    cache.putAll(entries,ttl);
-  }catch(err){/* Una caché llena no impide mostrar la imagen ni registrar pedidos. */}
-}
-function leerCacheImagen_(cache,key){
-  try{
-    const raw=cache.get(key);if(!raw)return null;const meta=JSON.parse(raw);
-    if(!Number.isInteger(meta.partes)||meta.partes<1||meta.partes>40||meta.hasta<=ahora_().getTime())return null;
-    const keys=Array.from({length:meta.partes},(_,i)=>key+'_'+meta.tag+'_'+i),values=cache.getAll(keys);
-    if(keys.some(k=>!values[k]))return null;
-    const payload=keys.map(k=>values[k]).join('');
-    if(payload.length!==meta.largo||hash_(payload).slice(0,20)!==meta.tag)return null;
-    return {dataUrl:payload,ttl:Math.max(1,Math.floor((meta.hasta-ahora_().getTime())/1000))};
-  }catch(e){return null;}
-}
-function actualizarCacheImagenes(){PropertiesService.getScriptProperties().setProperty('EPP_REVISION_IMAGENES',Utilities.getUuid());console.log('Caché de imágenes renovada. Recargue el aplicativo para obtener las imágenes actuales.');}
-
-// ---------------- FUNCIONES DE ADMINISTRACIÓN: NO SE EXPONEN EN doPost ----------------
-function onOpen(){SpreadsheetApp.getUi().createMenu('Sistema EPP').addItem('Instalar / verificar estructura','instalarSistemaEPP').addItem('Migrar pedidos anteriores','migrarPedidosAnteriores').addItem('Actualizar caché de imágenes','actualizarCacheImagenes').addItem('Preparar columnas Grupo y Talla','prepararGruposEPP').addToUi();}
-function instalarSistemaEPP(){
-  const lock=LockService.getScriptLock();lock.waitLock(30000);
-  try{
-    servicioSheets_();const ctx=contexto_(),ss=ctx.ss,props=PropertiesService.getScriptProperties();
-    if(!props.getProperty('EPP_SECRETO'))props.setProperty('EPP_SECRETO',claveNueva_()+claveNueva_());
-    let cs=ctx.config||ss.insertSheet(EPP_APP.HOJAS.config);if(!cs.getLastRow())cs.appendRow(['Clave','Valor','Descripción']);
-    const existentes={};filas_(cs).forEach(r=>existentes[texto_(r[0])]=true);const add=configuracionInicial_().filter(r=>!existentes[r[0]]);if(add.length)cs.getRange(cs.getLastRow()+1,1,add.length,3).setValues(add);estiloHoja_(cs,3);
-    Object.keys(EPP_APP.CAB).forEach(k=>{
-      let s=ss.getSheetByName(EPP_APP.HOJAS[k]);
-      if(k==='epp'&&s&&s.getLastRow()&&EPP_APP.CAB.epp.some((h,i)=>cabeceras_(s)[i]!==normal_(h))){const respaldo='EPP_anterior_'+Utilities.formatDate(ahora_(),'America/Lima','yyyyMMdd_HHmmss');s.setName(respaldo);s=ss.insertSheet(EPP_APP.HOJAS.epp);}
-      if(!s)s=ss.insertSheet(EPP_APP.HOJAS[k]);
-      if(k==='personal'&&s.getLastRow()&&cabeceras_(s).slice(0,4).join('|')===['dni','nombre','cargo','area'].join('|')){s.insertColumnBefore(1);const n=s.getLastRow()-1;if(n)s.getRange(2,1,n,1).setValues(Array.from({length:n},(_,i)=>[i+1]));s.getRange(1,1).setValue('N°');}
-      const cab=EPP_APP.CAB[k];
-      if(s.getLastRow()){
-        const check=k==='pedidos'?cab.slice(0,9):cab;
-        check.forEach((h,i)=>exigir_(cabeceras_(s)[i]===normal_(h),'ESTRUCTURA','No se sobrescribió '+s.getName()+'. Revise sus encabezados antes de repetir.'));
-      }
-      if(s.getMaxColumns()<cab.length)s.insertColumnsAfter(s.getMaxColumns(),cab.length-s.getMaxColumns());
-      s.getRange(1,1,1,cab.length).setValues([cab]);estiloHoja_(s,cab.length);
-      if(k==='epp')s.getRange('A2:A').setNumberFormat('@');
-      if(k==='personal')s.getRange('B2:B').setNumberFormat('@');
-      if(k==='pedidos'){s.getRange('C2:C').setNumberFormat('@');s.getRange('B2:B').setNumberFormat('dd/MM/yyyy HH:mm:ss');}
-    });
-    prepararColumnasGrupos_(ss.getSheetByName(EPP_APP.HOJAS.epp));
-    console.log('Estructura instalada sin borrar pedidos. Complete Configuración, EPP y Personal; migre los pedidos anteriores si corresponde. El ingreso utiliza DNI + N° de Personal, sin más códigos. La aplicación permanece cerrada mientras HABILITADO sea NO.');
-  }finally{lock.releaseLock();}
-}
-function estiloHoja_(s,n){s.getRange(1,1,1,n).setFontWeight('bold').setBackground('#f5b301');s.setFrozenRows(1);}
-
-/** Solo añade los encabezados F/G. No agrupa, reescribe ni descuenta materiales. */
-function prepararColumnasGrupos_(sheet){
-  requerirCab_(sheet,EPP_APP.CAB.epp);const h=cabeceras_(sheet);
-  exigir_((!h[5]||h[5]==='grupo')&&(!h[6]||h[6]==='talla'),'ESTRUCTURA','Las columnas F/G de EPP ya tienen otros encabezados. No se sobrescribieron; reserve esas columnas para Grupo y Talla.');
-  if(sheet.getMaxColumns()<7)sheet.insertColumnsAfter(sheet.getMaxColumns(),7-sheet.getMaxColumns());
-  sheet.getRange(1,6,1,2).setValues([['Grupo','Talla']]);sheet.getRange('G2:G').setNumberFormat('@');estiloHoja_(sheet,7);
-}
-function prepararGruposEPP(){const lock=LockService.getScriptLock();lock.waitLock(30000);try{const ctx=contexto_();prepararColumnasGrupos_(ctx.epp);console.log('Columnas Grupo y Talla listas. Complete F/G solo en los EPP que se elegirán por talla. No se modificó inventario ni pedidos.');}finally{lock.releaseLock();}}
-
-/** Migración explícita de los pedidos del código anterior. Una sola escritura atómica.
- * No asume que el inventario ya se descontó. No cambia la identidad de los folios.
- * Pedidos históricos: Estado=Histórico; no se reservan y no necesitan coincidencia
- * de catálogo. Activos: descripción exacta o Material explícito, período y stock.
- */
-function migrarPedidosAnteriores(){
-  const lock=LockService.getScriptLock();lock.waitLock(30000);
-  try{
-    servicioSheets_();const ctx=contexto_();requerirCab_(ctx.pedidos,EPP_APP.CAB.pedidos);
-    const cfg={};filas_(ctx.config).forEach(r=>cfg[texto_(r[0])]=r[1]);
-    exigir_(normal_(cfg.STOCK_ANTERIOR_YA_DESCONTADO)==='si'||normal_(cfg.STOCK_ANTERIOR_YA_DESCONTADO)==='no','MIGRACION','Elija SI o NO en STOCK_ANTERIOR_YA_DESCONTADO antes de migrar.');
-    const raw=filas_(ctx.pedidos),groups={};raw.forEach((r,i)=>{if(texto_(r[0])&&!texto_(r[13])){const f=texto_(r[0]);(groups[f]||(groups[f]=[])).push({r:r,fila:i+2});}});
-    if(!Object.keys(groups).length){console.log('No hay pedidos pendientes de migración.');return;}
-    const cat=catalogo_(ctx),by={};cat.forEach(x=>by[x.material]=x);const current=solicitudes_(ctx),activos={};current.filter(p=>p.estado==='ACTIVA').forEach(p=>activos[p.periodo+'|'+p.dni]=true);
-    const deducciones={},req=[],masters=[];
-    Object.keys(groups).forEach(folio=>{
-      const g=groups[folio],r=g[0].r;let dni=texto_(r[2]).replace(/\D/g,'');exigir_(dni.length>0&&dni.length<=8,'MIGRACION','DNI vacío o inválido en '+folio+'.');dni=dni.padStart(8,'0');exigir_(/^\d{8}$/.test(dni),'MIGRACION','DNI inválido en folio '+folio+'.');
-      const periodo=texto_(r[9])||texto_(cfg.PERIODO_MIGRACION);exigir_(/^[\w.-]{1,60}$/.test(periodo),'MIGRACION','Asigne Período a '+folio+' o complete PERIODO_MIGRACION.');
-      const estado=normal_(r[8]).includes('anulad')?'ANULADA':normal_(r[8]).includes('historic')?'HISTORICO':'ACTIVA';
-      exigir_(!current.some(p=>p.folio===folio),'MIGRACION','El folio ya existe en Solicitudes_EPP: '+folio+'.');
-      g.forEach(x=>exigir_(texto_(x.r[2]).replace(/\D/g,'').padStart(8,'0')===dni&&(texto_(x.r[9])||periodo)===periodo&&(normal_(x.r[8]).includes('anulad')?'ANULADA':normal_(x.r[8]).includes('historic')?'HISTORICO':'ACTIVA')===estado,'MIGRACION','El folio '+folio+' mezcla personas, períodos o estados. Revíselo.'));
-      if(estado==='ACTIVA'){const k=periodo+'|'+dni;exigir_(!activos[k],'MIGRACION','Hay varios folios activos para la misma persona y período: revise '+folio+'. Marque los antiguos como Histórico o asigne su período real.');activos[k]=true;}
-      const items=[],seen={};g.forEach(x=>{let e=by[texto_(x.r[10])];if(!e){const matches=cat.filter(a=>normal_(a.descripcion)===normal_(x.r[6]));if(matches.length===1)e=matches[0];}
-        exigir_(e||estado!=='ACTIVA','MIGRACION','No se encontró el material de '+folio+'. Complete la columna Material en Pedidos con el código de EPP.');
-        const material=e?e.material:'HIST-'+hash_(texto_(x.r[6])).slice(0,12),cantidad=Number(x.r[7]);exigir_(Number.isSafeInteger(cantidad)&&cantidad>0&&!seen[material],'MIGRACION','Cantidad inválida o material repetido en '+folio+'.');seen[material]=true;
-        const item={material:material,descripcion:e?e.descripcion:texto_(x.r[6]),grupo:e?e.grupo:'',grupoId:e?e.grupoId:'',talla:e?e.talla:'',icono:e?e.icono:'🦺',base:e?e.base:(texto_(x.r[11])||'UND'),cantidad:cantidad};items.push(item);
-        if(estado==='ACTIVA'&&!si_(cfg.STOCK_ANTERIOR_YA_DESCONTADO))deducciones[material]=(deducciones[material]||0)+cantidad;
-      });
-      const dt=r[1] instanceof Date?r[1]:new Date(r[1]);exigir_(!isNaN(dt.getTime()),'MIGRACION','Fecha inválida en '+folio+'.');
-      const p={id:Utilities.getUuid(),folio:folio,periodo:periodo,creado:dt.toISOString(),actualizado:dt.toISOString(),dni:dni,nombre:texto_(r[3]),cargo:texto_(r[4]),area:texto_(r[5]),estado:estado,version:1,items:items,stockAplicado:estado==='ACTIVA',operacion:'MIG-'+hash_(folio).slice(0,24)};
-      masters.push(serializarSolicitud_(p));g.forEach((x,i)=>req.push(actualizarFila_(ctx.pedidos.getSheetId(),x.fila,filaReporte_(p,items[i],estado==='ACTIVA'?'Registrado':estado==='ANULADA'?'Anulado':'Histórico'))));
-      req.push(anexarFilas_(ctx.auditoria.getSheetId(),[[ahora_(),p.operacion,p.id,folio,'MIGRAR',1,'ADMIN',JSON.stringify(g.map(x=>x.r)),JSON.stringify(publica_(p))]]));
-    });
-    Object.keys(deducciones).forEach(m=>{const e=by[m],n=e.stock-deducciones[m];exigir_(n>=0,'MIGRACION','Stock insuficiente al migrar '+e.descripcion+'. Revise el inventario y si ya se descontó.');req.push(actualizarCelda_(ctx.epp.getSheetId(),e.fila,4,n));});
-    req.push(anexarFilas_(ctx.solicitudes.getSheetId(),masters));confirmarBatch_(ctx,req);
-    console.log('Folios migrados: '+masters.length+'. No se borraron filas.');
-  }finally{lock.releaseLock();}
-}
+function tableItems(items){return `<div class="tarjeta"><h3>EPP solicitados</h3>${items.map(x=>`<div class="item-resumen"><div class="nombre">${esc(descriptionWithSize(x))}<div class="small muted">${esc(x.material)}</div></div><span class="cant">${x.cantidad} ${esc(x.base)}</span></div>`).join('')}<div class="total-fila"><span>Total de unidades</span><span>${items.reduce((a,x)=>a+x.cantidad,0)}</span></div></div>`}
+function personalSummary(){const p=state.data.persona;return `<div class="tarjeta"><h3>Datos del solicitante</h3>${[['DNI',p.dni],['Nombre',p.nombre],['Cargo',p.cargo],['Área',p.area],['Fecha',dateText(new Date().toISOString())]].map(([k,v])=>`<div class="dato"><span class="k">${esc(k)}</span><span class="v">${esc(v||'—')}</span></div>`).join('')}</div>`}
+let previousFocus;
+function openModal(content,buttons,options={}){if($('modalBack').classList.contains('hidden'))previousFocus=document.activeElement;$('modalContent').innerHTML=content;message('modalError');$('modalActions').replaceChildren();buttons.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.type||'btn-claro');b.textContent=x.label;b.id=x.id||'';b.onclick=x.click;$('modalActions').appendChild(b)});$('workspace').inert=true;$('orderBottom').inert=true;$('workspace').classList.toggle('modal-covered',!options.picker);$('modalBack').classList.toggle('picker-mode',!!options.picker);$('modalActions').classList.remove('receipt-actions');show('modalBack');document.body.classList.add('modal-open');$('modalActions').querySelector('button')?.focus()}
+function closeModal(force=false){if(!force&&(state.busy||state.pending))return;const wasPicker=$('modalBack').classList.contains('picker-mode');show('modalBack',false);$('modalBack').classList.remove('picker-mode');$('workspace').inert=false;$('orderBottom').inert=false;$('workspace').classList.remove('modal-covered');document.body.classList.remove('modal-open');if(wasPicker)focusPickerCard();else if(previousFocus?.isConnected)previousFocus.focus()}
+$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack')&&$('modalBack').classList.contains('picker-mode'))closeModal()});
+$('modalBack').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){const a=[...$('modal').querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(!a.length)return;const first=a[0],last=a[a.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+$('reviewOrder').onclick=()=>{const items=draftItems();if(!items.length)return;if(items.length>state.data.reglas.maxMateriales){message('workspaceError','Se permiten hasta '+state.data.reglas.maxMateriales+' materiales.');return}if(items.some(x=>x.cantidad>x.maximo)){message('workspaceError','Alguna cantidad supera el stock actual. Revísela antes de guardar.');return}openModal(`<h2 id="modalTitle">Resumen del pedido</h2>${personalSummary()}${tableItems(items)}`,[{label:'✏️ Corregir',click:()=>closeModal()},{label:'✅ Aceptar pedido',type:'btn-verde',id:'confirmSave',click:()=>submitMutation('guardar')}])};
+$('cancelOrder').onclick=()=>openModal(`<h2 id="modalTitle">Anular solicitud</h2><div class="tarjeta"><p>¿Desea anular <strong>${esc(state.data.solicitud.folio)}</strong>? Se devolverá el stock reservado y el registro se conservará en el historial.</p></div>`,[{label:'Conservar solicitud',click:()=>closeModal()},{label:'Sí, anular solicitud',type:'btn-danger',id:'confirmCancel',click:()=>submitMutation('anular')}]);
+async function submitMutation(action){if(state.busy)return;const old=state.data?.solicitud;if(!state.pending)state.pending={action,payload:{idOperacion:operationId(),id:old?.id||'',version:old?.version||0,modo:state.mode,items:action==='guardar'?draftItems().map(x=>({material:x.material,cantidad:x.cantidad})):[]}};state.busy=true;$('modalActions').classList.add('busy');message('modalError');$('modalActions').querySelectorAll('button').forEach(b=>b.disabled=true);try{const request=state.pending,d=await api(request.action,{token:state.token,...request.payload});state.pending=null;state.receipt=d.solicitud;state.mode=d.solicitud.estado==='ACTIVA'?'VER':'NUEVO';try{await refreshData()}catch(e){if(['DESHABILITADO','SESION','ACCESO'].includes(e.codigo))return}showReceipt(d.solicitud,d.mensaje)}catch(e){if(['DESHABILITADO','SESION','ACCESO'].includes(e.codigo))return;if(['RED','CONFIRMACION_PENDIENTE','OCUPADO','SERVIDOR'].includes(e.codigo)||!e.codigo){message('modalError',e.message+' Reintente la misma operación para comprobarla; no se duplicará el pedido.');$('modalActions').replaceChildren();const b=document.createElement('button');b.className='btn btn-amarillo';b.textContent='Reintentar confirmación';b.onclick=()=>submitMutation(state.pending.action);$('modalActions').appendChild(b)}else{state.pending=null;closeModal(true);message('workspaceError',e.message);if(e.codigo==='CONFLICTO'||e.codigo==='SIN_STOCK'){try{await refreshData();message('workspaceError',e.message+' Se recuperaron los datos actuales; vuelva a revisar el pedido.')}catch(ignore){}}}}finally{state.busy=false;$('modalActions').classList.remove('busy');$('modalActions').querySelectorAll('button').forEach(b=>b.disabled=false);if(state.data)render()}}
+let syncingInventory=false;
+async function syncInventory(){if(!state.token||state.busy||state.pending||syncingInventory||!$('modalBack').classList.contains('hidden'))return;syncingInventory=true;try{const d=await api('consultar',{token:state.token});if(!state.data)return;const before=state.data.solicitud,after=d.solicitud;if((before?.id||'')!==(after?.id||'')||(before?.version||0)!==(after?.version||0)){state.data=d;state.mode=after?'VER':'NUEVO';setDraft();render();message('workspaceError','La solicitud cambió en otra sesión. Se recuperó la versión actual.')}else{state.data.catalogo=d.catalogo;state.data.reglas=d.reglas;render();if(draftItems().some(x=>x.cantidad>x.maximo))message('workspaceError','El stock cambió. Reduzca las cantidades que superan el nuevo máximo antes de guardar.')}}finally{syncingInventory=false}}
+async function refreshData(){const d=await api('consultar',{token:state.token});state.data=d;state.mode=d.solicitud?'VER':'NUEVO';setDraft();render()}
+function showReceipt(p,mensaje){openModal(`<div class="receipt"><div class="receipticon">${p.estado==='ANULADA'?'↶':'✓'}</div><h2 id="modalTitle">${p.estado==='ANULADA'?'Solicitud anulada':'¡Pedido registrado!'}</h2><p>${esc(mensaje)}</p><div class="periodinfo" style="text-align:center;margin:10px 0 20px">Folio: <strong>${esc(p.folio)}</strong><br>Fecha: ${esc(dateText(p.actualizado))}<br>Versión ${p.version}</div></div>${tableItems(p.items)}`,[{label:'⬇️ Descargar comprobante',click:downloadReceipt},{label:p.estado==='ANULADA'?'Nueva solicitud':'Volver a mi solicitud',type:'btn-oscuro',id:'receiptContinue',click:()=>{closeModal(true);if(!state.data)logout(false)}}]);$('modalActions').classList.add('receipt-actions')}
+function downloadReceipt(){const p=state.receipt;if(!p)return;const text=['COMPROBANTE DE SOLICITUD EPP',p.folio,'Estado: '+p.estado,'Período: '+p.periodo,'Fecha: '+dateText(p.actualizado),'',...p.items.map(x=>x.material+' · '+descriptionWithSize(x)+' · '+x.cantidad+' '+x.base)].join('\n'),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=p.folio+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('retryStatus').onclick=()=>checkStatus(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!state.busy)checkStatus()});setInterval(()=>{if(!state.busy)checkStatus()},60000);window.addEventListener('beforeunload',e=>{if(state.pending){e.preventDefault();e.returnValue=''}});checkStatus(true);
+</script></body></html>
