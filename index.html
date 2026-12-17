@@ -36,17 +36,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .legacy-stepper{display:flex;align-items:center;gap:4px;flex-shrink:0}.legacy-stepper button{border:1px solid var(--borde);border-radius:50%;width:30px;height:30px;background:#fff;color:var(--oscuro);font-size:18px;font-weight:800;cursor:pointer}.legacy-stepper button:disabled{opacity:.4;cursor:not-allowed}.legacy-stepper input{width:38px;padding:4px 0;border:1px solid var(--borde);border-radius:5px;text-align:center;font-size:15px;font-weight:700;appearance:textfield}.legacy-stepper input::-webkit-inner-spin-button{appearance:none}
 @media(max-width:350px){.size-head,.size-option{grid-template-columns:minmax(0,1fr) 44px 68px;gap:5px}.size-code{font-size:11px}.size-number{font-size:16px}}
 
+
+/* Foto propia en resumen y confirmación, manteniendo el estilo original. */
+.persona-presentacion{display:flex;align-items:center;gap:14px}.persona-photo{flex:0 0 94px;height:118px;border:2px solid var(--amarillo);border-radius:12px;background:#f0f3f7;overflow:hidden;display:flex;align-items:center;justify-content:center}.persona-photo svg{width:78%;height:88%}.persona-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%}.persona-identidad{flex:1;min-width:0}.persona-nombre{display:block;font-size:16px;line-height:1.35;color:var(--oscuro);overflow-wrap:anywhere}.persona-dni{font-size:12px;font-weight:800;color:var(--oscuro);margin-top:7px}.persona-cargo,.persona-area{font-size:12px;line-height:1.45;color:var(--gris);margin-top:4px;overflow-wrap:anywhere}.persona-area{margin-top:1px}.modalcontent .persona-photo-note{font-size:10px;line-height:1.45;color:var(--gris);margin-top:9px}.persona-fecha{margin-top:12px;font-size:11px}.persona-fecha .v{font-size:11px;line-height:1.5}.confirmed-warning{border:1px solid #f0d68c;background:var(--amarillo-suave);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;color:var(--oscuro);margin-bottom:14px}.item-resumen .nombre,.dato .v{min-width:0;overflow-wrap:anywhere}.user-info{overflow-wrap:anywhere}.encabezado>div:first-child{min-width:0}
+@media(max-width:350px){.persona-presentacion{gap:10px}.persona-photo{flex-basis:78px;height:100px}.persona-nombre{font-size:14px}.persona-dni,.persona-cargo,.persona-area{font-size:11px}}
+
 </style></head><body><div id="app">
 <section id="loading" class="screen center"><span class="spin"></span><p>Consultando disponibilidad…</p></section>
 <section id="blocked" class="screen center hidden"><div style="font-size:48px">🔒</div><h2>Aplicativo deshabilitado</h2><p id="blockedMessage"></p><div id="blockedPeriod" class="periodinfo"></div><button id="retryStatus" class="btn btn-claro">Volver a consultar</button></section>
 <section id="login" class="screen hidden"><div class="login-wrap"><div class="login-card"><div class="login-logo">⛑️</div><h1>Solicitud de EPP</h1><p class="sub">Ingrese su DNI y como clave el N° registrado en la columna A de Personal.</p><form id="loginForm"><div class="campo"><label for="loginDni">Número de DNI</label><input id="loginDni" type="text" inputmode="numeric" maxlength="8" autocomplete="username" placeholder="12345678" required></div><div class="campo"><label for="loginNumero">Clave: N° de Personal</label><input id="loginNumero" type="password" inputmode="numeric" maxlength="15" autocomplete="current-password" placeholder="Ejemplo: 1" required></div><div id="loginError" class="error hidden" role="alert"></div><button id="loginButton" class="btn btn-amarillo" type="submit">Ingresar</button></form><p class="nota-demo" id="loginPeriod">Acceso con DNI y N° de Personal.</p></div></div></section>
-<section id="workspace" class="screen hidden"><header class="encabezado"><div><div id="periodLabel" class="period-label"></div><h2>Lista de EPP</h2><div class="user-info"><strong id="profileName"></strong><br><span id="profileDni"></span> · <span id="profileRole"></span> · <span id="profileArea"></span></div><p id="modeBadge" class="mode"></p></div><button id="logout" class="btn-salir">Salir</button></header><div id="workspaceError" class="error workspace-error hidden" role="alert"></div><div id="existingNotice" class="notice hidden"><strong id="existingText"></strong><div id="existingMeta" class="small"></div></div><div id="orderActions" class="order-actions"><button id="editOrder" class="btn btn-claro">✏️ Editar</button><button id="addOrder" class="btn btn-amarillo">➕ Adicionar</button><button id="cancelOrder" class="btn btn-danger">Anular solicitud</button><button id="discardEdit" class="btn btn-claro hidden">Volver sin guardar</button></div><p class="lista-info" id="modeText">Toque un EPP; elija su talla en la ventana y siga seleccionando.</p><div class="toolbar"><input id="materialQuery" type="search" placeholder="Buscar EPP, código o talla…" aria-label="Buscar EPP, código o talla"><button id="refreshStock" type="button" aria-label="Actualizar stock" title="Actualizar stock">↻</button></div><div id="catalog" class="epp-grid"></div><p id="emptyCatalog" class="empty hidden">No se encontraron materiales.</p></section>
+<section id="workspace" class="screen hidden"><header class="encabezado"><div><div id="periodLabel" class="period-label"></div><h2>Lista de EPP</h2><div class="user-info"><strong id="profileName"></strong><br><span id="profileDni"></span> · <span id="profileRole"></span> · <span id="profileArea"></span></div><p id="modeBadge" class="mode"></p></div><button id="logout" class="btn-salir">Salir</button></header><div id="workspaceError" class="error workspace-error hidden" role="alert"></div><div id="existingNotice" class="notice hidden"><strong id="existingText"></strong><div id="existingMeta" class="small"></div></div><div id="orderActions" class="order-actions"><button id="editOrder" class="btn btn-claro">✏️ Editar</button><button id="addOrder" class="btn btn-amarillo">➕ Adicionar</button><button id="cancelOrder" class="btn btn-danger">Anular solicitud</button><button id="discardEdit" class="btn btn-claro hidden">Volver sin guardar</button></div><p class="lista-info" id="modeText">Toque un EPP; elija su talla en la ventana y siga seleccionando.</p><div class="toolbar"><input id="materialQuery" type="search" placeholder="Buscar EPP, código o talla…" aria-label="Buscar EPP, código o talla"><button id="refreshStock" type="button" aria-label="Actualizar datos y stock" title="Actualizar datos y stock">↻</button></div><div id="catalog" class="epp-grid"></div><p id="emptyCatalog" class="empty hidden">No se encontraron materiales.</p></section>
 <div id="orderBottom" class="barra-inferior hidden"><div class="contador"><strong id="selectedUnits">0 unidades</strong><span id="selectedKinds">0 seleccionados</span></div><button id="reviewOrder" class="btn btn-amarillo" disabled>Continuar</button></div>
 <div id="modalBack" class="modalback hidden"><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalContent" class="modalcontent"></div><div id="modalError" class="error modalerror hidden" role="alert"></div><div id="modalActions" class="modalactions"></div></section></div>
 </div><script>'use strict';
 const API_URL='https://script.google.com/macros/s/AKfycby5l35ky9YxoEXkHVbzXQpXb9AS6Vqz9IvfCfMaMZR_9D8eYxP5IQiheQlktZF-t-7g/exec';
 const $=id=>document.getElementById(id);
-const state={access:null,token:'',data:null,mode:'NUEVO',draft:new Map(),pending:null,busy:false,receipt:null};
+const state={access:null,token:'',data:null,mode:'NUEVO',draft:new Map(),pending:null,busy:false,receipt:null,receiptPersona:null,epoch:0,needsRefresh:false,serverClock:null};
+function sameSession(token,epoch){return state.epoch===epoch&&state.token===token&&!!state.data;}
+function serverNowIso(){const c=state.serverClock;return new Date(c?c.ms+Math.max(0,performance.now()-c.at):Date.now()).toISOString();}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=(id,yes=true)=>$(id).classList.toggle('hidden',!yes);
 function message(id,text=''){$(id).textContent=text;show(id,!!text)}
@@ -55,27 +62,27 @@ function dateText(iso){try{return new Intl.DateTimeFormat('es-PE',{dateStyle:'me
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function operationId(){return crypto.randomUUID?crypto.randomUUID():('op_'+Date.now()+'_'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))}
 async function api(action,payload={}){
-  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);
+  const requestEpoch=state.epoch,abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);
   try{
     const r=await fetch(API_URL,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:action,...payload}),signal:abort.signal});
     if(!r.ok)throw Object.assign(new Error('El servicio respondió HTTP '+r.status+'.'),{codigo:'RED'});
     const text=await r.text();let d;try{d=JSON.parse(text)}catch(e){throw Object.assign(new Error('El servicio no devolvió JSON. Revisa la implementación de Apps Script.'),{codigo:'RED'})}
-    if(d.versionServicio!=='5.0')throw Object.assign(new Error('El servicio todavía no es v5.0. Instala Code.gs y publica una nueva versión de la misma implementación.'),{codigo:'VERSION'});
-    if(!d.ok){const e=Object.assign(new Error(d.error||'Operación rechazada.'),{codigo:d.codigo||'SERVIDOR',acceso:d.acceso});if(e.codigo==='DESHABILITADO'&&(!payload.token||payload.token===state.token))block(d.acceso||{mensaje:e.message});if((e.codigo==='SESION'||(e.codigo==='ACCESO'&&state.token))&&(!payload.token||payload.token===state.token)){logout(false);message('loginError',e.message);}throw e;}
+    if(d.versionServicio!=='6.0')throw Object.assign(new Error('El servicio todavía no es v6.0. Instala Code.gs y publica una nueva versión de la misma implementación.'),{codigo:'VERSION'});
+    if(!d.ok){const e=Object.assign(new Error(d.error||'Operación rechazada.'),{codigo:d.codigo||'SERVIDOR',acceso:d.acceso});if(e.codigo==='DESHABILITADO'&&requestEpoch===state.epoch&&(!payload.token||payload.token===state.token))block(d.acceso||{mensaje:e.message});if((e.codigo==='SESION'||(e.codigo==='ACCESO'&&state.token))&&requestEpoch===state.epoch&&(!payload.token||payload.token===state.token)){logout(false);message('loginError',e.message);}throw e;}
     return d;
   }catch(e){if(e.name==='AbortError')throw Object.assign(new Error('Se agotó el tiempo de espera. No se confirmó la operación.'),{codigo:'RED'});if(e instanceof TypeError&&!e.codigo)e.codigo='RED';throw e;}finally{clearTimeout(timer);}
 }
 
-function clearPrivateDOM(){clearImageState();['profileName','profileDni','profileRole','profileArea','existingText','existingMeta','catalog','modalContent','modalActions'].forEach(id=>$(id).replaceChildren());message('workspaceError');message('modalError');$('materialQuery').value=''}
-function block(a){state.access=a;state.token='';state.data=null;state.pending=null;state.receipt=null;closeModal(true);clearPrivateDOM();$('loginDni').value='';$('loginNumero').value='';screen('blocked');$('blockedMessage').textContent=a.mensaje||'Aplicativo deshabilitado.';$('blockedPeriod').textContent=a.inicio?`${a.nombre||a.periodo}\nDesde ${a.inicio} hasta ${a.fin}\n${a.zona}${a.horarioDiario?' · Horario diario '+a.horaInicio+'–'+a.horaFin:''}`:''}
-async function checkStatus(initial=false){if(initial)screen('loading');try{const d=await api('estado'),a=d.acceso,previous=state.access?.periodo;state.access=a;if(!a.habilitado){block(a);return}$('periodLabel').textContent=(a.nombre||'Solicitud de EPP')+' · '+a.periodo;$('loginPeriod').textContent=(a.nombre||a.periodo)+' · '+a.zona;if(state.token&&previous&&previous!==a.periodo){logout(false);message('loginError','Comenzó otro período. Vuelva a ingresar.');return}if(!state.token)screen('login');else if(state.data&&!state.busy&&!state.pending)await syncInventory()}catch(e){if(initial){screen('blocked');$('blockedMessage').textContent=e.message;$('blockedPeriod').textContent='No se ha comprobado la disponibilidad del servicio.'}}}
+function clearPrivateDOM(){clearImageState();clearPersonalPhotoState();['profileName','profileDni','profileRole','profileArea','existingText','existingMeta','catalog','modalContent','modalActions'].forEach(id=>$(id).replaceChildren());message('workspaceError');message('modalError');$('materialQuery').value='';$('loginButton').disabled=false;$('loginButton').textContent='Ingresar'}
+function block(a){state.epoch++;state.busy=false;state.draft.clear();state.receiptPersona=null;state.needsRefresh=false;state.access=a;state.token='';state.data=null;state.pending=null;state.receipt=null;closeModal(true);clearPrivateDOM();$('loginDni').value='';$('loginNumero').value='';screen('blocked');$('blockedMessage').textContent=a.mensaje||'Aplicativo deshabilitado.';$('blockedPeriod').textContent=a.inicio?`${a.nombre||a.periodo}\nDesde ${a.inicio} hasta ${a.fin}\n${a.zona}${a.horarioDiario?' · Horario diario '+a.horaInicio+'–'+a.horaFin:''}`:''}
+async function checkStatus(initial=false){const epoch=state.epoch;if(initial)screen('loading');try{const d=await api('estado'),a=d.acceso,previous=state.access?.periodo;if(state.epoch!==epoch)return;state.access=a;if(a.servidor&&Number.isFinite(Date.parse(a.servidor)))state.serverClock={ms:Date.parse(a.servidor),at:performance.now()};if(!a.habilitado){block(a);return}$('periodLabel').textContent=(a.nombre||'Solicitud de EPP')+' · '+a.periodo;$('loginPeriod').textContent=(a.nombre||a.periodo)+' · '+a.zona;if(state.token&&previous&&previous!==a.periodo){logout(false);message('loginError','Comenzó otro período. Vuelva a ingresar.');return}if(!state.token)screen('login');else if(state.data&&!state.busy&&!state.pending)await syncInventory()}catch(e){if(initial&&state.epoch===epoch){screen('blocked');$('blockedMessage').textContent=e.message;$('blockedPeriod').textContent='No se ha comprobado la disponibilidad del servicio.'}}}
 $('loginDni').addEventListener('input',()=>{$('loginDni').value=$('loginDni').value.replace(/\D/g,'')});
 $('loginNumero').addEventListener('input',()=>{$('loginNumero').value=$('loginNumero').value.replace(/\D/g,'')});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(state.busy)return;const dni=$('loginDni').value.trim(),clave=$('loginNumero').value.trim();if(!/^\d{8}$/.test(dni)||!/^\d{1,15}$/.test(clave)){message('loginError','Ingrese su DNI de 8 dígitos y el N° registrado en Personal.');return}state.busy=true;$('loginButton').disabled=true;$('loginButton').innerHTML='<span class="spinner"></span>Ingresando…';message('loginError');try{const d=await api('iniciarSesion',{dni,clave});state.token=d.token;state.data=d;state.mode=d.solicitud?'VER':'NUEVO';$('loginNumero').value='';setDraft();render();screen('workspace')}catch(err){message('loginError',err.message)}finally{state.busy=false;$('loginButton').disabled=false;$('loginButton').textContent='Ingresar';if(state.data)render()}});
-function logout(confirmChanges=true){if(state.busy&&confirmChanges)return;if(confirmChanges&&state.pending){message('workspaceError','Hay un envío pendiente de confirmar. Reintente la misma operación antes de salir.');return}state.token='';state.data=null;state.pending=null;state.receipt=null;state.draft.clear();$('loginDni').value='';$('loginNumero').value='';closeModal(true);clearPrivateDOM();if(state.access?.habilitado)screen('login');else checkStatus()}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(state.busy)return;const dni=$('loginDni').value.trim(),clave=$('loginNumero').value.trim();if(!/^\d{8}$/.test(dni)||!/^\d{1,15}$/.test(clave)){message('loginError','Ingrese su DNI de 8 dígitos y el N° registrado en Personal.');return}const attempt=++state.epoch;state.busy=true;$('loginButton').disabled=true;$('loginButton').innerHTML='<span class="spinner"></span>Ingresando…';message('loginError');try{const d=await api('iniciarSesion',{dni,clave});if(state.epoch!==attempt)return;clearImageState();clearPersonalPhotoState();state.needsRefresh=false;state.receiptPersona=null;state.token=d.token;state.data=d;state.mode=d.solicitud?'VER':'NUEVO';$('loginNumero').value='';setDraft();render();screen('workspace')}catch(err){if(state.epoch===attempt)message('loginError',err.message)}finally{if(state.epoch===attempt){state.busy=false;$('loginButton').disabled=false;$('loginButton').textContent='Ingresar';if(state.data)render()}}});
+function logout(confirmChanges=true){if(state.busy&&confirmChanges)return;if(confirmChanges&&state.pending){message('workspaceError','Hay un envío pendiente de confirmar. Reintente la misma operación antes de salir.');return}state.epoch++;state.busy=false;state.needsRefresh=false;state.receiptPersona=null;state.token='';state.data=null;state.pending=null;state.receipt=null;state.draft.clear();$('loginDni').value='';$('loginNumero').value='';closeModal(true);clearPrivateDOM();if(state.access?.habilitado)screen('login');else checkStatus()}
 $('logout').onclick=()=>logout();
 function setDraft(){state.draft=new Map((state.data.solicitud?.items||[]).map(x=>[x.material,x.cantidad]))}
-function render(){const d=state.data;if(!d)return;const p=d.persona,old=d.solicitud,editing=state.mode!=='VER';$('profileName').textContent=p.nombre;$('profileDni').textContent='DNI '+p.dni;$('profileRole').textContent=p.cargo||'—';$('profileArea').textContent=p.area||'—';$('modeBadge').textContent={VER:'Solicitud registrada',NUEVO:'Nueva solicitud',EDITAR:'Editando solicitud',ADICIONAR:'Adicionando EPP'}[state.mode];$('modeText').innerHTML=state.mode==='VER'?'Su pedido está registrado. Puede editar, adicionar o anular según la configuración.':state.mode==='ADICIONAR'?'Toque otro EPP y elija su talla, o use <strong>+ / −</strong> para aumentar cantidades. Lo ya reservado se conserva.':'Toque un EPP y elija su talla en la ventana. Después use <strong>+ / −</strong> para indicar la cantidad.';show('existingNotice',!!old);if(old){$('existingText').textContent=d.reglas.mensajeExistente;$('existingMeta').textContent=old.folio+' · Versión '+old.version+' · '+dateText(old.actualizado)}show('editOrder',!!old&&!editing&&d.reglas.editar);show('addOrder',!!old&&!editing&&d.reglas.adicionar);show('cancelOrder',!!old&&!editing&&d.reglas.anular);show('discardEdit',!!old&&editing);show('orderActions',!!old);show('orderBottom',editing);renderCatalog()}
+function render(){const d=state.data;if(!d)return;const p=d.persona,old=d.solicitud,editing=state.mode!=='VER';$('profileName').textContent=p.nombre;$('profileDni').textContent='DNI '+p.dni;$('profileRole').textContent=p.cargo||'—';$('profileArea').textContent=p.area||'—';$('modeBadge').textContent={VER:'Solicitud registrada',NUEVO:'Nueva solicitud',EDITAR:'Editando solicitud',ADICIONAR:'Adicionando EPP'}[state.mode];$('modeText').innerHTML=state.mode==='VER'?'Su pedido está registrado. Puede editar, adicionar o anular según la configuración.':state.mode==='ADICIONAR'?'Toque otro EPP y elija su talla, o use <strong>+ / −</strong> para aumentar cantidades. Lo ya reservado se conserva.':'Toque un EPP y elija su talla en la ventana. Después use <strong>+ / −</strong> para indicar la cantidad.';show('existingNotice',!!old);if(old){$('existingText').textContent=d.reglas.mensajeExistente;$('existingMeta').textContent=old.folio+' · Versión '+old.version+' · '+dateText(old.actualizado)}show('editOrder',!!old&&!editing&&d.reglas.editar);show('addOrder',!!old&&!editing&&d.reglas.adicionar);show('cancelOrder',!!old&&!editing&&d.reglas.anular);show('discardEdit',!!old&&editing);show('orderActions',!!old);show('orderBottom',editing);['editOrder','addOrder','cancelOrder','discardEdit'].forEach(id=>$(id).disabled=state.busy||!!state.pending||state.needsRefresh);renderCatalog()}
 function catalogCards(){
   const cards=[],groups=new Map();
   (state.data?.catalogo||[]).forEach(x=>{
@@ -93,7 +100,7 @@ function renderCatalog(){
   $('catalog').innerHTML=list.map(card=>{
     const selected=selectedOf(card),single=selected.length===1?selected[0]:null,grouped=!!card.grupoId,multi=selected.length>1;
     const first=single||card.variants.find(x=>x.maximo>0)||card.variants[0],image=(single?.tieneImagen?single:null)||card.variants.find(x=>x.tieneImagen)||first;
-    const n=selected.reduce((a,x)=>a+(state.draft.get(x.material)||0),0),available=card.variants.filter(x=>x.maximo>0).length,empty=available===0,locked=!edit||!!state.pending||state.busy;
+    const n=selected.reduce((a,x)=>a+(state.draft.get(x.material)||0),0),available=card.variants.filter(x=>x.maximo>0).length,empty=available===0,locked=!edit||!!state.pending||state.busy||state.needsRefresh;
     const min=state.mode==='ADICIONAR'&&single?(oldItems.get(single.material)||0):0,max=single?single.maximo:first.maximo;
     const code=multi?selected.length+' tallas registradas':single?single.material:grouped?'Toque para elegir talla':first.material;
     const badge=empty?'Sin stock':multi?selected.length+' tallas':grouped&&!single?available+' talla'+(available===1?'':'s'):grouped?'T:'+single.talla+' · Máx. '+single.maximo:'Máx. '+first.maximo+' '+first.base;
@@ -104,7 +111,7 @@ function renderCatalog(){
   show('emptyCatalog',!list.length);
   let units=0,kinds=0;state.draft.forEach(n=>{if(n>0){units+=n;kinds++}});
   $('selectedUnits').textContent=units+' unidad'+(units===1?'':'es');$('selectedKinds').textContent=kinds+' seleccionado'+(kinds===1?'':'s');
-  $('reviewOrder').disabled=!kinds||state.busy||!!state.pending;scheduleImageLoading();
+  $('reviewOrder').disabled=!kinds||state.busy||!!state.pending||state.needsRefresh;scheduleImageLoading();
 }
 let pickerScroll=0,pickerGroupId='';
 function tallaOrder(a,b){
@@ -118,7 +125,7 @@ function focusPickerCard(){
   card?.focus({preventScroll:true});window.scrollTo(0,pickerScroll);pickerGroupId='';
 }
 function openSizePicker(grupoId){
-  if(state.mode==='VER'||state.pending||state.busy)return;
+  if(state.mode==='VER'||state.pending||state.busy||state.needsRefresh)return;
   const card=catalogCards().find(x=>x.grupoId===grupoId);if(!card||!card.variants.some(x=>x.maximo>0))return;
   pickerScroll=window.scrollY;pickerGroupId=grupoId;
   const current=selectedOf(card);
@@ -135,7 +142,7 @@ function openSizePicker(grupoId){
   ($('modalContent').querySelector('.size-option.actual:not(:disabled)')||$('modalContent').querySelector('.size-option:not(:disabled)'))?.focus({preventScroll:true});
 }
 function chooseSize(grupoId,material){
-  if(state.mode==='VER'||state.pending||state.busy)return;
+  if(state.mode==='VER'||state.pending||state.busy||state.needsRefresh)return;
   const card=catalogCards().find(x=>x.grupoId===grupoId),chosen=card?.variants.find(x=>x.material===material);
   if(!card||!chosen||chosen.maximo<1)return;
   const previous=selectedOf(card),old=(state.data.solicitud?.items||[]).filter(x=>card.variants.some(v=>v.material===x.material));
@@ -177,15 +184,16 @@ function imageNodes(material){return [...document.querySelectorAll('.cardmedia[d
 function imageNote(node,text){const note=node.closest('[data-material]')?.querySelector('[data-image-note]');if(note)note.textContent=text;}
 function markImageError(node,text){node.replaceChildren(document.createTextNode('🦺'));node.title=text;imageNote(node,text);}
 function putImage(node,src,material){
+  const token=state.token,epoch=state.epoch;
   const img=document.createElement('img');img.alt='Imagen de '+(state.data?.catalogo.find(x=>x.material===material)?.descripcion||material);img.loading='lazy';img.decoding='async';
-  img.addEventListener('error',()=>{imageCache.delete(material);const msg='No se pudo mostrar la imagen. Vuelva a insertarla en la celda Icono.';imageErrors.set(material,{message:msg,expiresAt:Date.now()+60000});markImageError(node,msg);},{once:true});
+  img.addEventListener('error',()=>{if(!sameSession(token,epoch)||!node.isConnected)return;imageCache.delete(material);const msg='No se pudo mostrar la imagen. Vuelva a insertarla en la celda Icono.';imageErrors.set(material,{message:msg,expiresAt:Date.now()+60000});markImageError(node,msg);},{once:true});
   img.src=src;node.replaceChildren(img);imageNote(node,state.data?.catalogo.find(x=>x.material===material)?.avisoIcono||'');
 }
 function scheduleImageLoading(){
   if(imageObserver)imageObserver.disconnect();
   const nodes=document.querySelectorAll('.cardmedia[data-image]');
   if(!nodes.length||!state.token)return;
-  if('IntersectionObserver' in window)imageObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){queueImage(entry.target.dataset.image);imageObserver.unobserve(entry.target);}})},{rootMargin:'180px'});
+  if('IntersectionObserver' in window)imageObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&entry.target.isConnected){queueImage(entry.target.dataset.image);imageObserver.unobserve(entry.target);}})},{rootMargin:'180px'});
   nodes.forEach(node=>{const material=node.dataset.image,c=imageCache.get(material),err=imageErrors.get(material);
     if(c&&c.expiresAt>Date.now()){putImage(node,c.src,material);return}
     imageCache.delete(material);
@@ -195,19 +203,19 @@ function scheduleImageLoading(){
   });
 }
 function queueImage(material){
-  const token=state.token,key=token+'|'+material;
-  if(!token||imageQueued.has(key))return;imageQueued.add(key);imageQueue.push({material,token,key});pumpImages();
+  const token=state.token,epoch=state.epoch,key=epoch+'|'+token+'|'+material;
+  if(!token||imageQueued.has(key))return;imageQueued.add(key);imageQueue.push({material,token,epoch,key});pumpImages();
 }
 function pumpImages(){
   while(imageActive<2&&imageQueue.length){
-    const job=imageQueue.shift();if(job.token!==state.token){imageQueued.delete(job.key);continue}
+    const job=imageQueue.shift();if(job.token!==state.token||job.epoch!==state.epoch){imageQueued.delete(job.key);continue}
     imageActive++;
     api('imagenMaterial',{token:job.token,material:job.material}).then(d=>{
-      if(job.token!==state.token||!state.data)return;
+      if(job.token!==state.token||job.epoch!==state.epoch||!state.data)return;
       if(d.material!==job.material||typeof d.dataUrl!=='string'||!/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(d.dataUrl))throw new Error('El servicio devolvió una imagen no válida.');
       imageErrors.delete(job.material);imageCache.set(job.material,{src:d.dataUrl,expiresAt:Date.now()+Math.max(1,Number(d.ttl)||30)*1000});imageNodes(job.material).forEach(node=>putImage(node,d.dataUrl,job.material));
     }).catch(e=>{
-      if(job.token!==state.token||!state.data)return;
+      if(job.token!==state.token||job.epoch!==state.epoch||!state.data)return;
       const msg=e.message||'Imagen no disponible.';imageErrors.set(job.material,{message:msg,expiresAt:Date.now()+60000});imageNodes(job.material).forEach(node=>markImageError(node,msg));
     }).finally(()=>{imageActive--;imageQueued.delete(job.key);pumpImages();});
   }
@@ -215,8 +223,8 @@ function pumpImages(){
 function clearImageState(){if(imageObserver)imageObserver.disconnect();imageQueue=[];imageCache.clear();imageErrors.clear();imageQueued.clear();}
 
 
-function changeQuantity(material,value){if(state.mode==='VER'||state.pending)return;const x=state.data.catalogo.find(e=>e.material===material);if(!x)return;const old=state.data.solicitud?.items.find(e=>e.material===material)?.cantidad||0,min=state.mode==='ADICIONAR'?old:0;let n=Number(value);if(!Number.isSafeInteger(n))n=min;if(n>x.maximo)message('workspaceError','La cantidad no puede superar '+x.maximo+' '+x.base+' para este material.');else message('workspaceError');n=Math.max(min,Math.min(n,x.maximo));if(n)state.draft.set(material,n);else state.draft.delete(material);renderCatalog()}
-function toggleMaterial(material){if(state.mode==='VER'||state.pending)return;const x=state.data.catalogo.find(a=>a.material===material);if(!x||!x.maximo)return;const n=state.draft.get(material)||0,min=state.mode==='ADICIONAR'?(state.data.solicitud?.items.find(a=>a.material===material)?.cantidad||0):0;changeQuantity(material,n>min?min:(n||1))}
+function changeQuantity(material,value){if(!state.data||state.mode==='VER'||state.pending||state.busy||state.needsRefresh)return;const x=state.data.catalogo.find(e=>e.material===material);if(!x)return;const old=state.data.solicitud?.items.find(e=>e.material===material)?.cantidad||0,min=state.mode==='ADICIONAR'?old:0;let n=Number(value);if(!Number.isSafeInteger(n))n=min;if(n>x.maximo)message('workspaceError','La cantidad no puede superar '+x.maximo+' '+x.base+' para este material.');else message('workspaceError');n=Math.max(min,Math.min(n,x.maximo));if(n)state.draft.set(material,n);else state.draft.delete(material);renderCatalog()}
+function toggleMaterial(material){if(!state.data||state.mode==='VER'||state.pending||state.busy||state.needsRefresh)return;const x=state.data.catalogo.find(a=>a.material===material);if(!x||!x.maximo)return;const n=state.draft.get(material)||0,min=state.mode==='ADICIONAR'?(state.data.solicitud?.items.find(a=>a.material===material)?.cantidad||0):0;changeQuantity(material,n>min?min:(n||1))}
 function cardAction(card){if(card.dataset.grupo)openSizePicker(card.dataset.grupo);else toggleMaterial(card.dataset.material)}
 $('catalog').onclick=e=>{const card=e.target.closest('[data-material]');if(!card)return;const material=card.dataset.selectedMaterial||card.dataset.material,b=e.target.closest('[data-step]');if(b){e.stopPropagation();changeQuantity(material,(state.draft.get(material)||0)+Number(b.dataset.step));return}if(e.target.closest('.stepper'))return;cardAction(card)};
 $('catalog').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&e.target.matches('[data-material]')){e.preventDefault();cardAction(e.target)}};
@@ -231,19 +239,143 @@ function descriptionWithSize(x){
   return m?norm(m[1])===norm(x.talla)?x.descripcion:x.descripcion.replace(suffix,()=> 'T:'+x.talla):x.descripcion+' T:'+x.talla;
 }
 function tableItems(items){return `<div class="tarjeta"><h3>EPP solicitados</h3>${items.map(x=>`<div class="item-resumen"><div class="nombre">${esc(descriptionWithSize(x))}<div class="small muted">${esc(x.material)}</div></div><span class="cant">${x.cantidad} ${esc(x.base)}</span></div>`).join('')}<div class="total-fila"><span>Total de unidades</span><span>${items.reduce((a,x)=>a+x.cantidad,0)}</span></div></div>`}
-function personalSummary(){const p=state.data.persona;return `<div class="tarjeta"><h3>Datos del solicitante</h3>${[['DNI',p.dni],['Nombre',p.nombre],['Cargo',p.cargo],['Área',p.area],['Fecha',dateText(new Date().toISOString())]].map(([k,v])=>`<div class="dato"><span class="k">${esc(k)}</span><span class="v">${esc(v||'—')}</span></div>`).join('')}</div>`}
+// La foto solo se descarga al abrir resumen/comprobante, nunca como directorio.
+let personalPhotoCache=null,personalPhotoError=null,personalPhotoJob=null,personalPhotoEpoch=0;
+function clearPersonalPhotoState(){personalPhotoEpoch++;personalPhotoCache=null;personalPhotoError=null;personalPhotoJob=null;}
+function personalPhotoPlaceholder(node){
+  node.innerHTML='<svg viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="32" r="17" fill="#bac4d1"/><path d="M9 96v-9c0-24 14-36 31-36s31 12 31 36v9" fill="#bac4d1"/></svg>';
+  node.classList.remove('loaded');node.setAttribute('aria-busy','false');
+}
+function photoNotes(version,text){
+  document.querySelectorAll('[data-personal-photo]').forEach(n=>{
+    if(n.dataset.personalPhoto!==version)return;
+    const note=n.closest('.persona-card')?.querySelector('[data-personal-photo-note]');if(note){note.textContent=text;note.classList.toggle('hidden',!text)}
+  });
+}
+function personalPhotoNodes(version){return [...document.querySelectorAll('[data-personal-photo]')].filter(n=>n.dataset.personalPhoto===version);}
+function putPersonalPhoto(node,src,job){
+  if(!node.isConnected)return;
+  const img=document.createElement('img');img.alt='Foto de '+(state.data?.persona.nombre||'la persona solicitante');img.decoding='async';
+  img.addEventListener('load',()=>{if(node.isConnected)node.setAttribute('aria-busy','false')},{once:true});
+  img.addEventListener('error',()=>{
+    if(!photoJobCurrent(job)||!node.isConnected)return;
+    personalPhotoCache=null;personalPhotoError={version:job.version,until:Date.now()+30000,text:'No se pudo mostrar la foto. Puede guardar el pedido sin foto.'};
+    personalPhotoNodes(job.version).forEach(personalPhotoPlaceholder);photoNotes(job.version,personalPhotoError.text);
+  },{once:true});
+  img.src=src;node.replaceChildren(img);node.classList.add('loaded');
+}
+function photoJobCurrent(job){return state.epoch===job.epoch&&state.token===job.token&&personalPhotoEpoch===job.photoEpoch&&state.data?.persona.fotoVersion===job.version;}
+function updatePersonalPhotoMeta(meta,oldVersion){
+  const p=state.data.persona;
+  ['tieneFoto','fotoVersion','avisoFoto'].forEach(k=>{p[k]=meta[k]});
+  if(state.receiptPersona?.dni===p.dni)['tieneFoto','fotoVersion','avisoFoto'].forEach(k=>{state.receiptPersona[k]=meta[k]});
+  personalPhotoNodes(oldVersion).forEach(n=>{n.dataset.personalPhoto=meta.fotoVersion||'';});
+}
+function schedulePersonalPhoto(){
+  if(!state.token||!state.data||$('modalBack').classList.contains('hidden'))return;
+  const p=state.data.persona,version=p.fotoVersion||'',nodes=personalPhotoNodes(version);if(!nodes.length)return;
+  if(!p.tieneFoto){nodes.forEach(personalPhotoPlaceholder);photoNotes(version,p.avisoFoto||'Sin foto registrada en Personal.');return}
+  const job={token:state.token,epoch:state.epoch,photoEpoch:personalPhotoEpoch,version};
+  if(personalPhotoCache&&personalPhotoCache.version===version&&personalPhotoCache.expiresAt>Date.now()){
+    nodes.forEach(n=>putPersonalPhoto(n,personalPhotoCache.src,job));photoNotes(version,p.avisoFoto||'');return;
+  }
+  personalPhotoCache=null;
+  if(personalPhotoError?.version===version&&personalPhotoError.until>Date.now()){
+    nodes.forEach(personalPhotoPlaceholder);photoNotes(version,personalPhotoError.text);return;
+  }
+  personalPhotoError=null;
+  nodes.forEach(n=>n.setAttribute('aria-busy','true'));photoNotes(version,'Cargando foto…');
+  if(personalPhotoJob&&photoJobCurrent(personalPhotoJob))return;
+  personalPhotoJob=job;
+  api('fotoPersonal',{token:job.token}).then(d=>{
+    if(!photoJobCurrent(job))return;
+    if(typeof d.tieneFoto!=='boolean'||typeof d.avisoFoto!=='string'||typeof d.fotoVersion!=='string')throw new Error('El servicio devolvió datos de foto no válidos.');
+    if(d.tieneFoto&&(!/^[a-f0-9]{32}$/.test(d.fotoVersion)||typeof d.dataUrl!=='string'||!/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(d.dataUrl)))throw new Error('El servicio devolvió una foto no válida.');
+    updatePersonalPhotoMeta(d,job.version);job.version=d.fotoVersion;
+    if(!d.tieneFoto){personalPhotoNodes(job.version).forEach(personalPhotoPlaceholder);photoNotes(job.version,d.avisoFoto||'Sin foto registrada en Personal.');return}
+    personalPhotoCache={version:job.version,src:d.dataUrl,expiresAt:Date.now()+Math.min(600,Math.max(1,Number(d.ttl)||30))*1000};
+    personalPhotoNodes(job.version).forEach(n=>putPersonalPhoto(n,d.dataUrl,job));photoNotes(job.version,d.avisoFoto);
+  }).catch(e=>{
+    if(!photoJobCurrent(job))return;
+    const text='No se pudo cargar la foto. Puede guardar el pedido sin foto.';
+    personalPhotoError={version:job.version,until:Date.now()+30000,text};personalPhotoNodes(job.version).forEach(personalPhotoPlaceholder);photoNotes(job.version,text);
+  }).finally(()=>{if(personalPhotoJob===job)personalPhotoJob=null});
+}
+function personalSummary(p=state.data?.persona,fecha=serverNowIso()){
+  if(!p)return '';
+  return `<div class="tarjeta persona-card"><h3>Datos del solicitante</h3><div class="persona-presentacion"><div class="persona-photo" data-personal-photo="${esc(p.fotoVersion||'')}" role="img" aria-label="Foto de ${esc(p.nombre)}" aria-busy="false"><svg viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="32" r="17" fill="#bac4d1"/><path d="M9 96v-9c0-24 14-36 31-36s31 12 31 36v9" fill="#bac4d1"/></svg></div><div class="persona-identidad"><strong class="persona-nombre">${esc(p.nombre)}</strong><div class="persona-dni">DNI ${esc(p.dni)}</div><div class="persona-cargo">${esc(p.cargo||'—')}</div><div class="persona-area">${esc(p.area||'—')}</div></div></div><p class="persona-photo-note ${p.tieneFoto?'hidden':''}" data-personal-photo-note aria-live="polite">${esc(p.tieneFoto?'':p.avisoFoto||'Sin foto registrada en Personal.')}</p><div class="dato persona-fecha"><span class="k">Fecha</span><span class="v">${esc(dateText(fecha))}</span></div></div>`;
+}
+
 let previousFocus;
-function openModal(content,buttons,options={}){if($('modalBack').classList.contains('hidden'))previousFocus=document.activeElement;$('modalContent').innerHTML=content;message('modalError');$('modalActions').replaceChildren();buttons.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.type||'btn-claro');b.textContent=x.label;b.id=x.id||'';b.onclick=x.click;$('modalActions').appendChild(b)});$('workspace').inert=true;$('orderBottom').inert=true;$('workspace').classList.toggle('modal-covered',!options.picker);$('modalBack').classList.toggle('picker-mode',!!options.picker);$('modalActions').classList.remove('receipt-actions');show('modalBack');document.body.classList.add('modal-open');$('modalActions').querySelector('button')?.focus()}
+function openModal(content,buttons,options={}){if($('modalBack').classList.contains('hidden'))previousFocus=document.activeElement;$('modalContent').innerHTML=content;$('modalContent').scrollTop=0;message('modalError');$('modalActions').replaceChildren();buttons.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.type||'btn-claro');b.textContent=x.label;b.id=x.id||'';b.onclick=x.click;$('modalActions').appendChild(b)});$('workspace').inert=true;$('orderBottom').inert=true;$('workspace').classList.toggle('modal-covered',!options.picker);$('modalBack').classList.toggle('picker-mode',!!options.picker);$('modalActions').classList.remove('receipt-actions');show('modalBack');document.body.classList.add('modal-open');$('modalActions').querySelector('button')?.focus();schedulePersonalPhoto()}
 function closeModal(force=false){if(!force&&(state.busy||state.pending))return;const wasPicker=$('modalBack').classList.contains('picker-mode');show('modalBack',false);$('modalBack').classList.remove('picker-mode');$('workspace').inert=false;$('orderBottom').inert=false;$('workspace').classList.remove('modal-covered');document.body.classList.remove('modal-open');if(wasPicker)focusPickerCard();else if(previousFocus?.isConnected)previousFocus.focus()}
 $('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack')&&$('modalBack').classList.contains('picker-mode'))closeModal()});
-$('modalBack').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){const a=[...$('modal').querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(!a.length)return;const first=a[0],last=a[a.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-$('reviewOrder').onclick=()=>{const items=draftItems();if(!items.length)return;if(items.length>state.data.reglas.maxMateriales){message('workspaceError','Se permiten hasta '+state.data.reglas.maxMateriales+' materiales.');return}if(items.some(x=>x.cantidad>x.maximo)){message('workspaceError','Alguna cantidad supera el stock actual. Revísela antes de guardar.');return}openModal(`<h2 id="modalTitle">Resumen del pedido</h2>${personalSummary()}${tableItems(items)}`,[{label:'✏️ Corregir',click:()=>closeModal()},{label:'✅ Aceptar pedido',type:'btn-verde',id:'confirmSave',click:()=>submitMutation('guardar')}])};
+$('modalBack').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){const a=[...$('modal').querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(x=>x.getClientRects().length&&!x.closest('[inert]'));if(!a.length)return;const first=a[0],last=a[a.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+$('reviewOrder').onclick=()=>{if(state.busy||state.pending||state.needsRefresh||state.mode==='VER')return;const items=draftItems();if(!items.length)return;if(items.length>state.data.reglas.maxMateriales){message('workspaceError','Se permiten hasta '+state.data.reglas.maxMateriales+' materiales.');return}if(items.some(x=>!Number.isFinite(x.maximo)||x.cantidad>x.maximo)){message('workspaceError','Alguna cantidad supera el stock actual. Revísela antes de guardar.');return}openModal(`<h2 id="modalTitle">Resumen del pedido</h2>${personalSummary()}${tableItems(items)}`,[{label:'✏️ Corregir',click:()=>closeModal()},{label:'✅ Aceptar pedido',type:'btn-verde',id:'confirmSave',click:()=>submitMutation('guardar')}])};
 $('cancelOrder').onclick=()=>openModal(`<h2 id="modalTitle">Anular solicitud</h2><div class="tarjeta"><p>¿Desea anular <strong>${esc(state.data.solicitud.folio)}</strong>? Se devolverá el stock reservado y el registro se conservará en el historial.</p></div>`,[{label:'Conservar solicitud',click:()=>closeModal()},{label:'Sí, anular solicitud',type:'btn-danger',id:'confirmCancel',click:()=>submitMutation('anular')}]);
-async function submitMutation(action){if(state.busy)return;const old=state.data?.solicitud;if(!state.pending)state.pending={action,payload:{idOperacion:operationId(),id:old?.id||'',version:old?.version||0,modo:state.mode,items:action==='guardar'?draftItems().map(x=>({material:x.material,cantidad:x.cantidad})):[]}};state.busy=true;$('modalActions').classList.add('busy');message('modalError');$('modalActions').querySelectorAll('button').forEach(b=>b.disabled=true);try{const request=state.pending,d=await api(request.action,{token:state.token,...request.payload});state.pending=null;state.receipt=d.solicitud;state.mode=d.solicitud.estado==='ACTIVA'?'VER':'NUEVO';try{await refreshData()}catch(e){if(['DESHABILITADO','SESION','ACCESO'].includes(e.codigo))return}showReceipt(d.solicitud,d.mensaje)}catch(e){if(['DESHABILITADO','SESION','ACCESO'].includes(e.codigo))return;if(['RED','CONFIRMACION_PENDIENTE','OCUPADO','SERVIDOR'].includes(e.codigo)||!e.codigo){message('modalError',e.message+' Reintente la misma operación para comprobarla; no se duplicará el pedido.');$('modalActions').replaceChildren();const b=document.createElement('button');b.className='btn btn-amarillo';b.textContent='Reintentar confirmación';b.onclick=()=>submitMutation(state.pending.action);$('modalActions').appendChild(b)}else{state.pending=null;closeModal(true);message('workspaceError',e.message);if(e.codigo==='CONFLICTO'||e.codigo==='SIN_STOCK'){try{await refreshData();message('workspaceError',e.message+' Se recuperaron los datos actuales; vuelva a revisar el pedido.')}catch(ignore){}}}}finally{state.busy=false;$('modalActions').classList.remove('busy');$('modalActions').querySelectorAll('button').forEach(b=>b.disabled=false);if(state.data)render()}}
+async function submitMutation(action){
+  if(state.busy||!state.data)return;
+  if(state.needsRefresh&&!state.pending){message('modalError','Actualice los datos antes de realizar otro cambio. El último pedido ya fue confirmado.');return}
+  const old=state.data.solicitud,token=state.token,epoch=state.epoch;
+  if(!state.pending)state.pending={action,payload:{idOperacion:operationId(),id:old?.id||'',version:old?.version||0,modo:state.mode,items:action==='guardar'?draftItems().map(x=>({material:x.material,cantidad:x.cantidad})):[]}};
+  state.busy=true;$('modalActions').classList.add('busy');message('modalError');$('modalActions').querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+    const request=state.pending,d=await api(request.action,{token,...request.payload});
+    if(!sameSession(token,epoch))return;
+    // El acuse de guardar es la verdad incluso si la consulta siguiente pierde red.
+    state.pending=null;state.receipt=d.solicitud;state.receiptPersona={...state.data.persona};
+    state.data.solicitud=d.solicitud.estado==='ACTIVA'?d.solicitud:null;
+    state.mode=state.data.solicitud?'VER':'NUEVO';state.needsRefresh=true;setDraft();
+    let warning='';
+    try{const updated=await refreshData();if(!updated)return;state.receiptPersona={...state.data.persona};}
+    catch(e){
+      if(!sameSession(token,epoch))return;
+      warning='El pedido sí fue confirmado. No se pudo actualizar el catálogo; actualice los datos antes de hacer otro cambio.';
+    }
+    if(sameSession(token,epoch))showReceipt(d.solicitud,d.mensaje,warning);
+  }catch(e){
+    if(!sameSession(token,epoch))return;
+    if(['DESHABILITADO','SESION','ACCESO'].includes(e.codigo))return;
+    if(['RED','CONFIRMACION_PENDIENTE','OCUPADO','SERVIDOR'].includes(e.codigo)||!e.codigo){
+      message('modalError',e.message+' Reintente la misma operación para comprobarla; no se duplicará el pedido.');$('modalActions').replaceChildren();
+      const b=document.createElement('button');b.className='btn btn-amarillo';b.textContent='Reintentar confirmación';b.onclick=()=>submitMutation(state.pending.action);$('modalActions').appendChild(b);
+    }else{
+      state.pending=null;closeModal(true);message('workspaceError',e.message);
+      if(e.codigo==='CONFLICTO'||e.codigo==='SIN_STOCK'){
+        try{if(await refreshData())message('workspaceError',e.message+' Se recuperaron los datos actuales; vuelva a revisar el pedido.');}catch(ignore){}
+      }
+    }
+  }finally{
+    if(state.epoch===epoch){state.busy=false;$('modalActions').classList.remove('busy');$('modalActions').querySelectorAll('button').forEach(b=>b.disabled=false);if(state.data)render();}
+  }
+}
 let syncingInventory=false;
-async function syncInventory(){if(!state.token||state.busy||state.pending||syncingInventory||!$('modalBack').classList.contains('hidden'))return;syncingInventory=true;try{const d=await api('consultar',{token:state.token});if(!state.data)return;const before=state.data.solicitud,after=d.solicitud;if((before?.id||'')!==(after?.id||'')||(before?.version||0)!==(after?.version||0)){state.data=d;state.mode=after?'VER':'NUEVO';setDraft();render();message('workspaceError','La solicitud cambió en otra sesión. Se recuperó la versión actual.')}else{state.data.catalogo=d.catalogo;state.data.reglas=d.reglas;render();if(draftItems().some(x=>x.cantidad>x.maximo))message('workspaceError','El stock cambió. Reduzca las cantidades que superan el nuevo máximo antes de guardar.')}}finally{syncingInventory=false}}
-async function refreshData(){const d=await api('consultar',{token:state.token});state.data=d;state.mode=d.solicitud?'VER':'NUEVO';setDraft();render()}
-function showReceipt(p,mensaje){openModal(`<div class="receipt"><div class="receipticon">${p.estado==='ANULADA'?'↶':'✓'}</div><h2 id="modalTitle">${p.estado==='ANULADA'?'Solicitud anulada':'¡Pedido registrado!'}</h2><p>${esc(mensaje)}</p><div class="periodinfo" style="text-align:center;margin:10px 0 20px">Folio: <strong>${esc(p.folio)}</strong><br>Fecha: ${esc(dateText(p.actualizado))}<br>Versión ${p.version}</div></div>${tableItems(p.items)}`,[{label:'⬇️ Descargar comprobante',click:downloadReceipt},{label:p.estado==='ANULADA'?'Nueva solicitud':'Volver a mi solicitud',type:'btn-oscuro',id:'receiptContinue',click:()=>{closeModal(true);if(!state.data)logout(false)}}]);$('modalActions').classList.add('receipt-actions')}
-function downloadReceipt(){const p=state.receipt;if(!p)return;const text=['COMPROBANTE DE SOLICITUD EPP',p.folio,'Estado: '+p.estado,'Período: '+p.periodo,'Fecha: '+dateText(p.actualizado),'',...p.items.map(x=>x.material+' · '+descriptionWithSize(x)+' · '+x.cantidad+' '+x.base)].join('\n'),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=p.folio+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function syncInventory(){
+  if(!state.token||state.busy||state.pending||syncingInventory||!$('modalBack').classList.contains('hidden'))return;
+  const token=state.token,epoch=state.epoch;syncingInventory=true;
+  try{
+    const d=await api('consultar',{token});if(!sameSession(token,epoch))return;
+    const before=state.data.solicitud,after=d.solicitud,needed=state.needsRefresh;state.needsRefresh=false;
+    if((before?.id||'')!==(after?.id||'')||(before?.version||0)!==(after?.version||0)){
+      state.data=d;state.mode=after?'VER':'NUEVO';setDraft();render();message('workspaceError','La solicitud cambió en otra sesión. Se recuperó la versión actual.');
+    }else{
+      // También actualiza los datos/foto de la persona, sin perder el borrador.
+      state.data.catalogo=d.catalogo;state.data.reglas=d.reglas;state.data.persona=d.persona;render();
+      if(needed)message('workspaceError');
+      if(draftItems().some(x=>!Number.isFinite(x.maximo)||x.cantidad>x.maximo))message('workspaceError','El stock cambió o falta un material. Revise el pedido antes de guardar.');
+    }
+  }finally{syncingInventory=false;}
+}
+async function refreshData(){
+  const token=state.token,epoch=state.epoch,d=await api('consultar',{token});
+  if(!sameSession(token,epoch))return false;
+  state.data=d;state.mode=d.solicitud?'VER':'NUEVO';state.needsRefresh=false;setDraft();render();return true;
+}
+function showReceipt(p,mensaje,warning=''){
+  openModal(`<div class="receipt"><div class="receipticon">${p.estado==='ANULADA'?'↶':'✓'}</div><h2 id="modalTitle">${p.estado==='ANULADA'?'Solicitud anulada':'¡Pedido registrado!'}</h2><p>${esc(mensaje)}</p><div class="periodinfo" style="text-align:center;margin:10px 0 20px">Folio: <strong>${esc(p.folio)}</strong><br>Fecha: ${esc(dateText(p.actualizado))}<br>Versión ${p.version}</div></div>${warning?`<div class="confirmed-warning" role="status">${esc(warning)}</div>`:''}${personalSummary(state.receiptPersona||state.data?.persona,p.actualizado)}${tableItems(p.items)}`,[{label:'⬇️ Descargar comprobante',click:downloadReceipt},{label:p.estado==='ANULADA'?'Nueva solicitud':'Volver a mi solicitud',type:'btn-oscuro',id:'receiptContinue',click:()=>{closeModal(true);if(!state.data)logout(false);else if(state.needsRefresh)message('workspaceError','El pedido fue confirmado. Use Actualizar datos (↻) para obtener el catálogo actual antes de otro cambio.');}}]);
+  $('modalActions').classList.add('receipt-actions');
+}
+
+function downloadReceipt(){const p=state.receipt;if(!p)return;const text=['COMPROBANTE DE SOLICITUD EPP',p.folio,'Estado: '+p.estado,'Período: '+p.periodo,'Fecha: '+dateText(p.actualizado),'Solicitante: '+(state.receiptPersona?.nombre||state.data?.persona.nombre||''),'DNI: '+(state.receiptPersona?.dni||state.data?.persona.dni||''),'',...p.items.map(x=>x.material+' · '+descriptionWithSize(x)+' · '+x.cantidad+' '+x.base)].join('\n'),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=p.folio+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('retryStatus').onclick=()=>checkStatus(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!state.busy)checkStatus()});setInterval(()=>{if(!state.busy)checkStatus()},60000);window.addEventListener('beforeunload',e=>{if(state.pending){e.preventDefault();e.returnValue=''}});checkStatus(true);
 </script></body></html>
